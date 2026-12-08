@@ -4,7 +4,7 @@
 Tests: `intraday/tests/`. Ideas: [IDEAS.md](IDEAS.md).
 
 Day trading is a separate problem from the swing-trading research in
-`rhengine/`, and this folder treats it that way. **No day-trading rule has been
+`atlengine/`, and this folder treats it that way. **No day-trading rule has been
 chosen yet.** Nothing decided in the swing work carries over: not its rejected
 signals, its verdicts, its holdouts or its trial count. What does carry over is
 the method — the checks below catch a backtest lying, whatever the holding

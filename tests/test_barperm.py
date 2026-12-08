@@ -1,4 +1,4 @@
-"""Tests for rhengine/barperm.py — the bar-permutation null.
+"""Tests for atlengine/barperm.py — the bar-permutation null.
 
 These are offline: they exercise the permutation itself, not the backtest that
 consumes it, because the backtest needs network data. What has to hold for the
@@ -19,7 +19,7 @@ import math
 import random
 import unittest
 
-from rhengine import barperm as BP
+from atlengine import barperm as BP
 
 
 def mkbars(seed: int, n: int = 60, start: float = 100.0, drift: float = 0.0):

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ff_blend import (  # noqa: E402
     COST_BPS, ann, big_col, evaluate, net_of_cost, read_french,
 )
-from rhengine.alpha.stats import sharpe_ci  # noqa: E402
+from atlengine.alpha.stats import sharpe_ci  # noqa: E402
 
 
 def _ci(r: pd.Series, rf: pd.Series) -> tuple[float, float]:

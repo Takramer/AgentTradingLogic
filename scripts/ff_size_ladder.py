@@ -64,7 +64,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ff_factor_check import read_french                     # noqa: E402
-from rhengine.alpha.stats import _newey_west_ols            # noqa: E402
+from atlengine.alpha.stats import _newey_west_ols            # noqa: E402
 
 VW, EW = 0, 1
 N_FIRMS, AVG_SIZE = 2, 3        # identified by magnitude; see _check_blocks

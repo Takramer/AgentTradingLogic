@@ -22,7 +22,7 @@ import requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
-from rhengine.market_data import _get_credentials  # noqa: E402
+from atlengine.market_data import _get_credentials  # noqa: E402
 
 URL = "https://data.alpaca.markets/v2/stocks/bars"
 

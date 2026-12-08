@@ -1,6 +1,6 @@
 """verify_vol_scaling.py — does Barroso & Santa-Clara replicate on our data?
 
-Before the vol-scaling option in `rhengine.alpha.rmxb` / `sleeves.scale_by_own_vol`
+Before the vol-scaling option in `atlengine.alpha.rmxb` / `sleeves.scale_by_own_vol`
 is trusted, the mechanism it implements has to be shown working on a record long
 enough to contain momentum crashes. This project's own S&P 500 panel is not:
 SEC XBRL fundamentals start in 2009, so RMX-B cannot even be formed before mid
@@ -27,7 +27,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-from rhengine.alpha.external import External, nw_tstat
+from atlengine.alpha.external import External, nw_tstat
 
 WINDOW = 6        # months of realised vol
 CAP = 1.5
@@ -60,7 +60,7 @@ def main() -> None:
     ext = External.load()
     if args.series not in ext.wide.columns:
         raise SystemExit(f"{args.series} not in the external panel; try "
-                         f"`py -m rhengine.alpha.external --catalog`")
+                         f"`py -m atlengine.alpha.external --catalog`")
     m = ext.wide[args.series].dropna()
 
     print(f"\n{args.series}: {m.index[0].date()} .. {m.index[-1].date()} "

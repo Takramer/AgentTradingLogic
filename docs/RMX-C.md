@@ -1,8 +1,8 @@
 # RMX-C — the multi-sleeve blend, and what the published record says about it
 
 **2026-07-25.** Built from `docs/EXTERNAL-RESEARCH-2026-07.md`. Code:
-`rhengine/alpha/sleeves.py`, `rhengine/alpha/blend.py`,
-`rhengine/alpha/external.py`. Data: `scripts/fetch_external_factors.py`.
+`atlengine/alpha/sleeves.py`, `atlengine/alpha/blend.py`,
+`atlengine/alpha/external.py`. Data: `scripts/fetch_external_factors.py`.
 
 > ## CORRECTION, same day — read this before the rest of the document
 >
@@ -59,15 +59,15 @@ survived came from an external record; every one that died came from the local
 
 ```
 py scripts/fetch_external_factors.py
-py -m rhengine.alpha.external --catalog --min-t 2
-py -m rhengine.alpha.external --decay          # my era?
-py -m rhengine.alpha.external --micro          # my size bucket?
-py -m rhengine.alpha.external --blend a b c --ex-micro
+py -m atlengine.alpha.external --catalog --min-t 2
+py -m atlengine.alpha.external --decay          # my era?
+py -m atlengine.alpha.external --micro          # my size bucket?
+py -m atlengine.alpha.external --blend a b c --ex-micro
 ```
 
 ## Chen & Welch reproduced on our own copy of the data
 
-`py -m rhengine.alpha.external --decay`, median across all 389 series:
+`py -m atlengine.alpha.external --decay`, median across all 389 series:
 
 | | bp/month |
 |---|---|
@@ -86,7 +86,7 @@ matters most below.
 
 ## The five sleeves, and which survived contact
 
-`rhengine/alpha/sleeves.py`. All identical in shape: rank the PIT eligible
+`atlengine/alpha/sleeves.py`. All identical in shape: rank the PIT eligible
 universe, hold the top quintile cap-weighted, 10% name cap, execute next close,
 **no stops**. No two share a JKP theme.
 
@@ -118,7 +118,7 @@ reaches t = 4.67 because the correlations are ~zero. The realised t-multiple
 
 ## Implementation on the local panel, 2010-07 .. 2018-12
 
-`py -m rhengine.alpha.blend`, 10 bps round trip, vs the cap-weighted covered
+`py -m atlengine.alpha.blend`, 10 bps round trip, vs the cap-weighted covered
 universe (survivorship- and size-neutral):
 
 | config | CAGR | Sharpe | maxDD | turnover | alpha vs CW | t |
@@ -140,7 +140,7 @@ says, at what turnover and what cost. The evidence is the 1970-2024 table above.
 
 ### The reversal sleeve does not pay rent, and this was predictable
 
-`py -m rhengine.alpha.blend --ablate` (leave-one-out, `d_alpha_t > 0` means the
+`py -m atlengine.alpha.blend --ablate` (leave-one-out, `d_alpha_t > 0` means the
 dropped sleeve was helping):
 
 | dropped | CAGR | Sharpe | alpha vs CW | t | turnover | d_alpha_t |
@@ -232,7 +232,7 @@ the docs describe something that is no longer running.
 > repeated runs. Forensics: the RMX-C code path is byte-identical from `fb5d356`
 > (2026-07-25, which published the table) through HEAD — the two intervening
 > commits add only `--band` and `--momentum-calendar`, both no-ops at default,
-> and the cost-fix commit `e753c64` touched nothing under `rhengine/alpha/`. The
+> and the cost-fix commit `e753c64` touched nothing under `atlengine/alpha/`. The
 > single change on record is the **panel rebuild at 2026-08-01 00:37**: 755
 > tickers refetched, history extended 2026-07-24 → 07-31, SPY and IWM added to
 > coverage, `_panel_cache.pkl` rewritten in place.
@@ -280,7 +280,7 @@ confirm.
 
 ## The corrected screen, and the fifth sleeve
 
-`py -m rhengine.alpha.external --long-only <candidates> --vs GP Mom12m
+`py -m atlengine.alpha.external --long-only <candidates> --vs GP Mom12m
 AssetGrowth ShareIss5Y`. Nineteen candidates, three windows, long-only
 top-quintile excess over the market. Change in the blend's t-stat from adding
 each as a fifth block:
@@ -459,17 +459,17 @@ py scripts/fetch_sec_fundamentals.py --only PaymentsForRepurchaseOfCommonStock \
        PaymentsOfDividendsCommonStock PaymentsOfDividends \
        PaymentsForRepurchaseOfEquity \
        PaymentsForRepurchaseOfPreferredStockAndPreferenceStock
-py -m rhengine.alpha.external --decay --top 25
-py -m rhengine.alpha.external --micro --top 20
+py -m atlengine.alpha.external --decay --top 25
+py -m atlengine.alpha.external --micro --top 20
 
 # THE screen for adding a sleeve — long-only, the construction actually built
-py -m rhengine.alpha.external --long-only PayoutYield Tax EarningsConsistency \
+py -m atlengine.alpha.external --long-only PayoutYield Tax EarningsConsistency \
        EBM BM CF NetPayoutYield --vs GP Mom12m AssetGrowth ShareIss5Y
 
 py scripts/verify_vol_scaling.py
-py -m rhengine.alpha.blend --lo 2010-07-01 --hi 2018-12-31   # 5 blocks, default
-py -m rhengine.alpha.blend --ablate --lo 2010-07-01 --hi 2018-12-31
-py -m rhengine.alpha.rmxb --lo 2010-07-01 --hi 2018-12-31 --vol-scale-momentum
+py -m atlengine.alpha.blend --lo 2010-07-01 --hi 2018-12-31   # 5 blocks, default
+py -m atlengine.alpha.blend --ablate --lo 2010-07-01 --hi 2018-12-31
+py -m atlengine.alpha.rmxb --lo 2010-07-01 --hi 2018-12-31 --vol-scale-momentum
 py -m pytest tests/test_sleeves.py -q                        # 29 tests
 ```
 
@@ -479,7 +479,7 @@ All figures below are **after** both share-count fixes (see "The units bug").
 
 **Panel `92820307618b8303`** (`Panel.fingerprint("2010-07-01", "2018-12-31")`),
 re-measured 2026-08-01 after the retraction above. Reproduce with
-`py -m rhengine.alpha.blend --lo 2010-07-01 --hi 2018-12-31`; if the stamp it
+`py -m atlengine.alpha.blend --lo 2010-07-01 --hi 2018-12-31`; if the stamp it
 prints differs from this one, the panel has been rebuilt and the numbers below
 are the *old* panel's — re-run before quoting them.
 

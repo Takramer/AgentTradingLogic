@@ -1,7 +1,7 @@
 ---
 name: strat-data
 description: >-
-  Plug new data into the rhengine backtest/validation pipeline and re-run the
+  Plug new data into the atlengine backtest/validation pipeline and re-run the
   full sweep — switch or refresh a data source (yahoo/massive/alpaca/kalshi/
   polymarket/FRED/AlphaVantage), change the universe or lookback window, load
   your own OHLCV CSVs, then regenerate the trades and all validation artifacts
@@ -33,12 +33,12 @@ Everything routes off `config.json`. Edit these, nothing else:
 - **`lookback_days`** is a CLI flag, not config — pass `--lookback-days N` (the
   massive cache depth caps how far back you can go).
 
-**Your own CSVs (no network):** `rhengine.data_local.load_csv_dir(<dir>)` and
+**Your own CSVs (no network):** `atlengine.data_local.load_csv_dir(<dir>)` and
 `synthetic_universe()` both produce the exact bar shape `run_backtest_on`
 consumes. For a one-off, load them in a notebook rather than editing config.
 
 **Refresh / backfill the massive cache:**
-`py -m rhengine.market_data backfill 730` (Polygon free tier: 5 req/min,
+`py -m atlengine.market_data backfill 730` (Polygon free tier: 5 req/min,
 ~2 years max). Kalshi/Polymarket/FRED/AV each cache under their own `*_cache/`
 dir with their own TTL; AlphaVantage free tier is 25 req/**day** so its batch
 helper is budget-aware — don't loop it.
@@ -46,7 +46,7 @@ helper is budget-aware — don't loop it.
 ## 2. Regenerate the artifacts (in dependency order)
 
 Run from repo root. **Omit `--cost-bps`** — every CLI now resolves it from
-`config.json` `costs.round_trip_bps` (30, measured) via `rhengine/costs.py`.
+`config.json` `costs.round_trip_bps` (30, measured) via `atlengine/costs.py`.
 Passing `5` was the old written rule and it is wrong: 5 bps is a mega-cap
 number on a $500k/day universe, and measured breakeven is 11.2 bps. Cap the
 universe while checking the plumbing (`--max-tickers 150`), then drop the cap
@@ -54,16 +54,16 @@ for the real run.
 
 ```powershell
 # a. Signal-level trades — the base artifact most tools/notebooks read
-py -m rhengine.backtest --lookback-days 400 --csv tests/results/cv_trades.csv
+py -m atlengine.backtest --lookback-days 400 --csv tests/results/cv_trades.csv
 
 # b. Refined-set trades (VBT path) — Monte Carlo notebook input
-py -m rhengine.mc_refined --lookback-days 730 --csv tests/results/refined_trades.csv
+py -m atlengine.mc_refined --lookback-days 730 --csv tests/results/refined_trades.csv
 
 # c. IC signal panel (scores + forward returns)
-py -m rhengine.ic --max-tickers 300 --csv tests/results/ic_panel_auto.csv
+py -m atlengine.ic --max-tickers 300 --csv tests/results/ic_panel_auto.csv
 
 # d. Full-matrix ablation (whole market, VBT)
-py -m rhengine.ablate_vbt        # writes ablation_vbt_results.csv
+py -m atlengine.ablate_vbt        # writes ablation_vbt_results.csv
 ```
 
 Then the notebooks (`notebooks/*.ipynb`) pick these CSVs up automatically —
@@ -75,7 +75,7 @@ New data is the most common source of a fake edge (survivorship, bad volume,
 split glitches). Gate it:
 
 ```powershell
-py -m rhengine.sanity --trades-csv tests/results/cv_trades.csv --strict
+py -m atlengine.sanity --trades-csv tests/results/cv_trades.csv --strict
 ```
 
 Watch specifically for: `degenerate_r` (bad split/tiny-stop rows),
@@ -91,7 +91,7 @@ this skill only gets fresh, trustworthy data into the pipeline.
 
 ## Guardrails
 
-- Don't edit `rhengine/indicators.py` or the golden `fixtures/` to make data
+- Don't edit `atlengine/indicators.py` or the golden `fixtures/` to make data
   fit — the engine is the constant; data plugs in around it.
 - Switching `data_source` changes which legs are valid (IEX/Polymarket volume).
   Note it when the volume legs are in play.

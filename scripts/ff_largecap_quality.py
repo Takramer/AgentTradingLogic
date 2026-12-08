@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ff_factor_check import read_french                     # noqa: E402
-from rhengine.alpha.stats import _newey_west_ols            # noqa: E402
+from atlengine.alpha.stats import _newey_west_ols            # noqa: E402
 
 ERAS = [("1963-07", "1979-12"), ("1980-01", "1999-12"),
         ("2000-01", "2015-12"), ("2016-01", "2026-12"),

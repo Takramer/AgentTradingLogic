@@ -1,4 +1,4 @@
-"""Tests for rhengine/trials.py — the experiment ledger and its thresholds.
+"""Tests for atlengine/trials.py — the experiment ledger and its thresholds.
 
 Two things are being guarded here:
 
@@ -20,7 +20,7 @@ import os
 import tempfile
 import unittest
 
-from rhengine import trials as T
+from atlengine import trials as T
 
 
 class TestThresholds(unittest.TestCase):

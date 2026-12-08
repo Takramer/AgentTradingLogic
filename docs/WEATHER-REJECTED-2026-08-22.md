@@ -1,6 +1,6 @@
 # Kalshi temperature contracts — measured and rejected
 
-**Closed 2026-08-22.** Code deleted (`rhengine/weather.py`, `tests/test_weather.py`,
+**Closed 2026-08-22.** Code deleted (`atlengine/weather.py`, `tests/test_weather.py`,
 the capture log, `docs/FREE-APIS-2026-08-21.md`). This note is all that remains,
 because the repo records rejections as carefully as results and the next person
 to notice ~1.6M contracts/day on a forecastable underlying deserves the number

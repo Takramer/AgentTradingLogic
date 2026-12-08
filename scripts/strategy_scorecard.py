@@ -29,9 +29,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 
-from rhengine.backtest import run_backtest_on
-from rhengine.costs import breakeven_cost_bps
-from rhengine.portfolio import simulate_portfolio, sessions_from_bars
+from atlengine.backtest import run_backtest_on
+from atlengine.costs import breakeven_cost_bps
+from atlengine.portfolio import simulate_portfolio, sessions_from_bars
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from o1_horizon_test import load_cache  # noqa: E402  (shared cache loader)

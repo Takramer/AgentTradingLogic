@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from rhengine.alpha import live, lrs
+from atlengine.alpha import live, lrs
 
 
 def _closes(last_move: float, n: int = 260) -> pd.Series:
@@ -56,7 +56,7 @@ class LRS(unittest.TestCase):
     def test_stdlib_path_needs_no_pandas(self):
         # RobinhoodAgent's runtime Python has no pandas; its planner imports this.
         code = ("import sys; sys.modules['pandas'] = None\n"
-                "from rhengine.alpha import lrs\n"
+                "from atlengine.alpha import lrs\n"
                 "assert lrs.book()['vehicles'] == {'risk_on': 'SSO', 'risk_off': 'SGOV'}\n"
                 "assert lrs.decide([1.0] * 199, 2.0) is True\n"
                 "assert lrs.decide([1.0] * 199, 0.5) is False\n"

@@ -11,7 +11,7 @@ universe is not current-membership and is far less survivorship-biased than
 yahoo_cache. Prices are ratio-adjusted by adjclose/close so splits cannot open
 fake gaps (see docs/CLAUDE-PITFALLS.md #1).
 
-COST: round trip, resolved through rhengine.costs from config.json. Never
+COST: round trip, resolved through atlengine.costs from config.json. Never
 doubled here — see backtest._cost_r and commit e753c64.
 
 Usage:
@@ -99,7 +99,7 @@ def _init(cfg, spy_bars):
 
 def _run_shard(args):
     syms, lo, hi, strategy, min_score, regime = args
-    from rhengine.backtest import run_backtest_on
+    from atlengine.backtest import run_backtest_on
     bars = {s: load_bars(s, lo, hi) for s in syms}
     bars = {k: v for k, v in bars.items() if v}
     if not bars:
@@ -158,7 +158,7 @@ def _init_null(cfg, syms, lo, hi, spy):
 
 def _null_shard(args):
     paths, real_trades, mode, cost_bps, seed = args
-    from rhengine.nulltest import run_null_paths
+    from atlengine.nulltest import run_null_paths
     return run_null_paths(_NG["cfg"], _NG["bars"], real_trades, paths=paths,
                           mode=mode, cost_bps=cost_bps, seed=seed, verbose=False)
 

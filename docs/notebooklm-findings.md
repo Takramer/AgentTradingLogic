@@ -22,12 +22,12 @@ Read `README.md` first for the engine layout. Ground rules for any implementatio
    spec defaults must stay bit-identical (golden vectors in `fixtures/` are the guard —
    `python3 tests/test_engine.py` must pass untouched). Defaults are only promoted after
    walk-forward validation wins.
-2. **Register every tunable in `rhengine/strategies.json`** (default/min/max/step) —
+2. **Register every tunable in `atlengine/strategies.json`** (default/min/max/step) —
    that is what `optimize.py` sweeps and what the Nydex UI reads.
 3. **Validation protocol** (never report whole-history numbers):
    ```bash
-   python3 -m rhengine.optimize --strategy X --params newParam            # OAT, IS/OOS split
-   python3 -m rhengine.optimize --strategy X --params newParam --walk-forward 4
+   python3 -m atlengine.optimize --strategy X --params newParam            # OAT, IS/OOS split
+   python3 -m atlengine.optimize --strategy X --params newParam --walk-forward 4
    ```
    Promotion bar: the gate must beat baseline on the POOLED OUT-OF-SAMPLE line with a
    stable per-fold winner. In-sample wins with OOS losses = noise = stays off.
@@ -50,7 +50,7 @@ per rule below. Re-run the same commands on longer SIP history before promoting.
   Stage-2 entry = base breakout + rising 30-wk SMA + 2–3× volume. Exit when the
   30-wk SMA flattens and price breaks the 10-wk (50d) MA. Pullbacks to the 50d MA
   in Stage 2 are add points.
-- Where: `score_ticker()` post-filter in `rhengine/indicators.py`.
+- Where: `score_ticker()` post-filter in `atlengine/indicators.py`.
 - Validation so far: residualmomentum IS +0.019 vs +0.012 but OOS +0.026 vs +0.044
   (overfit shape); bollinger pooled OOS −0.057R. 400d only sees ~1.5 regime cycles —
   weak power; longest-history retest is the priority.
@@ -125,9 +125,9 @@ never pair PEAD entries with long options (see 3.4).
 
 ### 2.2 Simulation/test suite to run on any change
 ```bash
-python3 -m rhengine.backtest  --lookback-days 400 --cost-bps 5 --csv backtest_trades.csv
-python3 -m rhengine.portfolio --risk-pct 1 --max-positions 5 --equity-csv equity_curve.csv
-python3 -m rhengine.montecarlo --trades-csv backtest_trades.csv --risk-pct 1   # P(loss), P(ruin), DD dist
+python3 -m atlengine.backtest  --lookback-days 400 --cost-bps 5 --csv backtest_trades.csv
+python3 -m atlengine.portfolio --risk-pct 1 --max-positions 5 --equity-csv equity_curve.csv
+python3 -m atlengine.montecarlo --trades-csv backtest_trades.csv --risk-pct 1   # P(loss), P(ruin), DD dist
 python3 tests/test_engine.py && PYTHONPATH=. python3 tests/test_sim.py
 ```
 Monte Carlo acceptance idea (not yet enforced): reject a config whose bootstrap
@@ -137,7 +137,7 @@ P(ruin) > 0 or 5th-percentile max-DD breaches the heat cap's implied floor.
 
 ## Part 3 — Options extension (NOT BUILT — the main backlog item)
 
-No options code exists in this repo. Build as a new module (e.g. `rhengine/options_plan.py`)
+No options code exists in this repo. Build as a new module (e.g. `atlengine/options_plan.py`)
 that consumes setup dicts from `score_all_tickers()` and emits an options order plan.
 The engine stays signal-only; structure selection is a mapping layer.
 
@@ -184,7 +184,7 @@ The engine stays signal-only; structure selection is a mapping layer.
 
 Read together those four decide the build. IV cannot be fetched, so it must be
 **derived** from the option price by inverting Black-Scholes — which is now
-built and tested (`rhengine/market_data_options.py`, 17 tests). Price history is
+built and tested (`atlengine/market_data_options.py`, 17 tests). Price history is
 retroactive, so none of it requires waiting. **The only perishable asset is the
 ability to enumerate old contracts.** So the standing job that has to start
 early is a registry of contract UUIDs, not a daily IV snapshot — far cheaper
@@ -220,7 +220,7 @@ Determine which legs actually carry the edge and which are noise drag.
 - Rank configurations by **Profit Factor** (gross profit / gross loss), not total return.
 - Expected finding per the sources: complex filters often *hurt*; the stripped-down
   version frequently has the highest PF.
-- Build spec: `rhengine/ablate.py` — enumerate leg-mask permutations per strategy
+- Build spec: `atlengine/ablate.py` — enumerate leg-mask permutations per strategy
   (require the primary leg always on; 3 confirmation legs → 8 masks — cheap), reuse
   `run_backtest_on` with an added leg-mask hook, output a PF-ranked table with the same
   IS/OOS split as `optimize.py`. A leg whose removal *raises* OOS PF is a deletion candidate.

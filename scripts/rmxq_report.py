@@ -27,12 +27,12 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.fundamentals import Fundamentals                     # noqa: E402
-from rhengine.alpha.rmx import load_panel                                # noqa: E402
-from rhengine.alpha.rmxq import RMXQConfig, run                          # noqa: E402
-from rhengine.alpha.stats import (Perf, alpha_beta, deflated_sharpe,     # noqa: E402
+from atlengine.alpha.fundamentals import Fundamentals                     # noqa: E402
+from atlengine.alpha.rmx import load_panel                                # noqa: E402
+from atlengine.alpha.rmxq import RMXQConfig, run                          # noqa: E402
+from atlengine.alpha.stats import (Perf, alpha_beta, deflated_sharpe,     # noqa: E402
                                   monthly, perf)
-from rhengine.alpha.validation import (bear_episodes, block_bootstrap,   # noqa: E402
+from atlengine.alpha.validation import (bear_episodes, block_bootstrap,   # noqa: E402
                                        calendar_years, drop_best,
                                        random_selection_null, walk_forward)
 

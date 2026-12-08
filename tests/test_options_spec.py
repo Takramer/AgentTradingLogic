@@ -29,7 +29,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.options_spec import (  # noqa: E402
+from atlengine.options_spec import (  # noqa: E402
     BLOCKERS, CONFLICTS, EXECUTION_LIMITS, INSTRUMENTS, LATE_CLOSE_SURVEY,
     PARAMS, SOURCES, STATUS, atm_premium_estimate, collateral, decay_days,
     feasibility, min_account_for, session_close, strike_for_delta,
@@ -48,7 +48,7 @@ class TestStatus(unittest.TestCase):
     def test_module_exposes_no_entry_rule(self):
         """Same discipline as market_data_options / options_costs / registry: a
         module that only measures cannot produce a false positive."""
-        import rhengine.options_spec as spec
+        import atlengine.options_spec as spec
         banned = ("signal", "entry", "should_trade", "trade", "order")
         for name in dir(spec):
             if name.startswith("_"):
@@ -164,7 +164,7 @@ class TestStrikeInversion(unittest.TestCase):
         60-DTE 0.10-delta strikes are DISJOINT — so before 2026-08-01 no short
         strike any premium-selling source trades was ever captured, and waiting
         longer would not have produced one."""
-        from rhengine.options_registry import plan_strikes
+        from atlengine.options_registry import plan_strikes
         ladder = set(plan_strikes(746.81, 4, 1.0))
         bands = {strike_for_delta(746.81, 0.16, 60, d, ty, step=1.0)
                  for d in (0.10, 0.15) for ty in ("call", "put")}

@@ -25,10 +25,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 
-from rhengine.backtest import run_backtest_on
-from rhengine.data_local import PitMembership, pit_membership
-from rhengine.market_data import fetch_bars_batch_massive
-from rhengine.portfolio import simulate_portfolio, sessions_from_bars
+from atlengine.backtest import run_backtest_on
+from atlengine.data_local import PitMembership, pit_membership
+from atlengine.market_data import fetch_bars_batch_massive
+from atlengine.portfolio import simulate_portfolio, sessions_from_bars
 
 LOOKBACK = 400
 LEVELS = [0, 5, 8, 10, 15, 20, 30, 50, 75, 100]

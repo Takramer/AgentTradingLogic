@@ -28,7 +28,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.options_registry import (  # noqa: E402
+from atlengine.options_registry import (  # noqa: E402
     STRIKE_STEP, coverage, due_for_vrp, ingest, load_quotes, normalise,
     plan_delta_strikes, plan_expirations, plan_strikes, validate,
 )

@@ -40,8 +40,8 @@ import numpy as np
 import pandas as pd
 
 from autostrat_lab import load_bars
-from rhengine.backtest import _iso_date
-from rhengine.portfolio import _schedule, sessions_from_bars
+from atlengine.backtest import _iso_date
+from atlengine.portfolio import _schedule, sessions_from_bars
 
 
 def attach(trades, sessions, spy):

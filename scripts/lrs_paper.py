@@ -5,7 +5,7 @@ Starts 2026-10-01, the first session after the data LRS-VT was designed on
 2026-11-12). No orders, ever: this only reads bars and writes a file.
 
 Each session it calls the same engine functions RobinhoodAgent's planner calls
-(rhengine.alpha.lrs: closes_before, vt_exposure, split, held_exposure,
+(atlengine.alpha.lrs: closes_before, vt_exposure, split, held_exposure,
 needs_trade) on SPY's 15:15 ET price, fills at the 15:15 one-minute closes of
 SPY / SSO / SGOV plus 1 cent a share, charges the SEC fee on sales, credits
 dividends on ex-dates, and marks the book at the 16:00 close. Inside the band
@@ -31,7 +31,7 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "intraday", "scripts")]
-from rhengine.alpha import lrs  # noqa: E402
+from atlengine.alpha import lrs  # noqa: E402
 
 START, CAPITAL, SLIP, SEC = "2026-10-01", 5_000.0, 0.01, 20.60e-6
 OUT = os.path.join(ROOT, "research_data", "paper", "lrs_vt_5k.jsonl")

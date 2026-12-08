@@ -234,7 +234,7 @@ py scripts/fetch_history.py                 # 1,213 ever-S&P500 tickers, full hi
 py scripts/fetch_sec_fundamentals.py        # SEC XBRL, 2009-2025, point-in-time
 
 # 2. integrity checks
-py -m rhengine.alpha.panel                  # coverage by year, PIT universe
+py -m atlengine.alpha.panel                  # coverage by year, PIT universe
 py scripts/rmx_bias.py                      # survivorship inflation vs RSP
 py tests/test_alpha_pit.py                  # incl. test_universe_is_point_in_time
 py tests/test_alpha_stack.py
@@ -252,6 +252,6 @@ py scripts/rmxq_report.py --lo 2019-01-01 --hi 2026-07-25 --weighting equal --oo
 
 # 5. RMX-QT, the surviving strategy
 py scripts/ff_largecap_quality.py                            # the 63-year evidence
-py -m rhengine.alpha.rmxq --frozen --lo 2010-07-01 --hi 2018-12-31
+py -m atlengine.alpha.rmxq --frozen --lo 2010-07-01 --hi 2018-12-31
 py scripts/rmxqt_power.py                                    # why 8 years cannot prove it
 ```

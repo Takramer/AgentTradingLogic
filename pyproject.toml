@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rhengine"
+name = "atlengine"
 version = "0.1.0"
 description = "Shared trading signal engine: legacy scorers (retired), regime classifier, market data adapters, walk-forward backtest, research-stack books"
 requires-python = ">=3.9"
@@ -19,7 +19,7 @@ analysis = ["numpy>=1.24", "pandas>=2.0", "matplotlib>=3.7", "scipy>=1.10",
             "vectorbt>=1.1.0", "nbformat", "nbclient", "ipykernel"]
 
 [tool.setuptools]
-packages = ["rhengine"]
+packages = ["atlengine", "rhengine"]  # rhengine: old-name alias, see rhengine/__init__.py
 
 [tool.setuptools.package-data]
-rhengine = ["strategies.json"]
+atlengine = ["strategies.json"]

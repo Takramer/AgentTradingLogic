@@ -18,7 +18,7 @@ dollar not in SPY, so the overlay only pays if the position beats SPY over the
 same days. Reporting an overlay against SPY without that constraint is the
 classic way to manufacture a fake edge.
 
-P&L convention matches rhengine/portfolio.py: stock P&L is realized on the exit
+P&L convention matches atlengine/portfolio.py: stock P&L is realized on the exit
 date as risk_dollars * r_multiple, so the two are directly comparable. Idle cash
 earns the SPY daily return when the overlay says to be invested.
 
@@ -36,9 +36,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 from autostrat_lab import apply_cost, load_bars, run_parallel, universe
-from rhengine.backtest import _iso_date
-from rhengine.indicators import classify_spy_regime
-from rhengine.portfolio import _schedule, sessions_from_bars
+from atlengine.backtest import _iso_date
+from atlengine.indicators import classify_spy_regime
+from atlengine.portfolio import _schedule, sessions_from_bars
 
 
 def spy_regime_series(spy):

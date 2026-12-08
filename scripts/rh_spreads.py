@@ -35,7 +35,7 @@ FOUR SUBCOMMANDS. `build` and `report` are the original measurement; `gate` and
        py scripts/rh_spreads.py gate
      What the Module 7 spread gate would actually reject, per ADV decile and
      trade-weighted. Answers whether universe_filters.min_dollar_volume already
-     implies a tight enough book. It does not — see rhengine/execution.py.
+     implies a tight enough book. It does not — see atlengine/execution.py.
 
   4. compare  (needs BOTH an open capture and a mid-session capture)
        py scripts/rh_spreads.py compare open.json mid.json
@@ -66,8 +66,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from rhengine.costs import robinhood_explicit_bps  # noqa: E402
-from rhengine.data_local import load_bars_any      # noqa: E402
+from atlengine.costs import robinhood_explicit_bps  # noqa: E402
+from atlengine.data_local import load_bars_any      # noqa: E402
 
 RESULTS = ROOT / "tests" / "results"
 SAMPLE = RESULTS / "rh_spread_sample.json"
@@ -137,7 +137,7 @@ def _load_quotes(path):
     a per-side one: a market buy pays a half-spread above mid and the exit
     sale pays a half-spread below it, so in-and-out is exactly one quoted
     spread. Directly comparable to config.json costs.round_trip_bps. See
-    rhengine/execution.py for the same arithmetic and the guard test.
+    atlengine/execution.py for the same arithmetic and the guard test.
     """
     quotes = json.loads(Path(path).read_text(encoding="utf-8"))
     if isinstance(quotes, dict):
@@ -254,7 +254,7 @@ def compare(args):
     if to > 40.0:
         print("  Above 40 bps: re-run the RMX-C turnover sweep. docs/RMX-C.md "
               "shows the\n  --band 0.40 wash tips in the band's favour around "
-              "there.\n    py -m rhengine.alpha.blend --turnover-sweep "
+              "there.\n    py -m atlengine.alpha.blend --turnover-sweep "
               f"--cost-bps {to:.0f}")
     print("\n  Still not the fill cost: this is a QUOTED spread with no market "
           "impact,\n  on one day, and PFOF price improvement cuts the other way. "
@@ -352,7 +352,7 @@ if __name__ == "__main__":
                                  "some first (see the module docstring)")
         if a.threshold_pct is None:
             sys.path.insert(0, str(ROOT))
-            from rhengine.execution import resolve_spread_gate_pct
+            from atlengine.execution import resolve_spread_gate_pct
             a.threshold_pct = resolve_spread_gate_pct(
                 json.load(open(ROOT / "config.json", encoding="utf-8")))
     {"build": build, "report": report, "gate": gate, "compare": compare}[a.cmd](a)

@@ -24,9 +24,9 @@ truth able to disagree silently).
 
 import unittest
 
-from rhengine.backtest import run_backtest_on
-from rhengine.data_local import synthetic_universe
-from rhengine.indicators import (
+from atlengine.backtest import run_backtest_on
+from atlengine.data_local import synthetic_universe
+from atlengine.indicators import (
     VALID_STATUSES,
     autonomous_strategies,
     load_spec,
@@ -104,11 +104,11 @@ class BacktestStandsFlatTest(unittest.TestCase):
                "exits": {"max_hold_sessions": 5},
                "universe_filters": {"min_price": 0.0}}
 
-        import rhengine.indicators as ind
+        import atlengine.indicators as ind
         real = ind.select_strategy_for_regime
         ind.select_strategy_for_regime = lambda regime, spec=None: None
         try:
-            import rhengine.backtest as bt
+            import atlengine.backtest as bt
             real_bt = bt.select_strategy_for_regime
             bt.select_strategy_for_regime = lambda regime, spec=None: None
             try:

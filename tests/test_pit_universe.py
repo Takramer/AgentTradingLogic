@@ -24,7 +24,7 @@ import shutil
 import tempfile
 import unittest
 
-from rhengine import data_local
+from atlengine import data_local
 
 
 # bar tuple layout in the massive cache: [open, high, low, close, volume, time_ms]
@@ -68,7 +68,7 @@ class PitUniverseTest(unittest.TestCase):
 
     def _universe(self, as_of=None):
         """Call massive_universe against the temp cache."""
-        import rhengine.market_data as md
+        import atlengine.market_data as md
         orig = md._MASSIVE_CACHE
         md._MASSIVE_CACHE = self.tmp
         try:
@@ -112,7 +112,7 @@ class PitUniverseTest(unittest.TestCase):
                 if f[:-8] <= as_of:
                     shutil.copy(os.path.join(self.tmp, f),
                                 os.path.join(truncated, f))
-            import rhengine.market_data as md
+            import atlengine.market_data as md
             orig = md._MASSIVE_CACHE
             md._MASSIVE_CACHE = truncated
             try:
@@ -164,7 +164,7 @@ class PitMembershipTest(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def _build(self, rebalance=10):
-        import rhengine.market_data as md
+        import atlengine.market_data as md
         orig = md._MASSIVE_CACHE
         md._MASSIVE_CACHE = self.tmp
         try:
@@ -198,8 +198,8 @@ class BacktestUniverseFilterTest(unittest.TestCase):
     """run_backtest_on must honor a membership object."""
 
     def test_universe_arg_filters_trades(self):
-        from rhengine.backtest import run_backtest_on
-        from rhengine.data_local import synthetic_universe
+        from atlengine.backtest import run_backtest_on
+        from atlengine.data_local import synthetic_universe
 
         bars_map, spy_bars = synthetic_universe(n_tickers=4, n_bars=200, seed=11)
         cfg = {"strategy": {"mode": "auto", "thresholds": {}},

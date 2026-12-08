@@ -29,10 +29,10 @@ from scipy import stats as sps
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.fundamentals import Fundamentals                  # noqa: E402
-from rhengine.alpha.rmx import load_panel                             # noqa: E402
-from rhengine.alpha.rmxq import RMXQConfig, run                       # noqa: E402
-from rhengine.alpha.stats import alpha_beta, monthly, perf            # noqa: E402
+from atlengine.alpha.fundamentals import Fundamentals                  # noqa: E402
+from atlengine.alpha.rmx import load_panel                             # noqa: E402
+from atlengine.alpha.rmxq import RMXQConfig, run                       # noqa: E402
+from atlengine.alpha.stats import alpha_beta, monthly, perf            # noqa: E402
 
 
 def years_for_t(alpha_pp: float, te_pp: float, target_t: float = 2.0) -> float:

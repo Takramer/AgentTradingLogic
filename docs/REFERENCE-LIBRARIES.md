@@ -44,7 +44,7 @@ That is a real use, and it is the one claimed here.
 
 This matters before you copy a single function, not after.
 
-- **MIT** (ML4T) — safe to adapt into `rhengine/` with attribution in the
+- **MIT** (ML4T) — safe to adapt into `atlengine/` with attribution in the
   docstring.
 - **BSD-3-Clause** (Grzelak) — same, plus the copyright notice.
 - **AGPL-3.0** (cantaro86) — copying code from it would put the AGPL's network
@@ -110,7 +110,7 @@ book.
 Jansen maintains `alphalens-reloaded`, `zipline-reloaded`, `pyfolio-reloaded`.
 **`alphalens-reloaded`** is the highest-value item in this entire document:
 quantile IC, turnover, and signal decay by holding period — which is what
-[rhengine/ic.py](../rhengine/ic.py) computes by hand. Using it as a *second
+[atlengine/ic.py](../atlengine/ic.py) computes by hand. Using it as a *second
 implementation* to cross-check `ic.py` output is a legitimate, non-circular use.
 
 ### What it is not
@@ -253,10 +253,10 @@ Stated explicitly, because a pile of 57k combined stars creates pressure to act:
 1. **Both local holdouts are still spent.** No notebook in any of these repos
    creates new out-of-sample sample.
 2. **Hard rule #2 stands.** No performance number may come from anywhere but
-   `rhengine/alpha/book.py`. A number printed in a textbook notebook is a
+   `atlengine/alpha/book.py`. A number printed in a textbook notebook is a
    teaching output.
 3. **Hard rule #1 stands.** None of this is a reason to touch
-   `rhengine/indicators.py`. The golden vectors guard the Nydex JS port, and
+   `atlengine/indicators.py`. The golden vectors guard the Nydex JS port, and
    §5.1 of the external research already recommends freezing it.
 4. **The category verdict stands.** Do not screen new price signals on the
    S&P 500 panel because a repo made it easy to. The population median is
@@ -286,14 +286,14 @@ fetch timestamp and a truncated SHA-256 per file. That manifest is the
 provenance record — a number that cannot be traced to a file in one of them is
 not evidence. All four were fetched **2026-07-25**.
 
-Query them through `rhengine/alpha/external.py`, never by reading the archives
+Query them through `atlengine/alpha/external.py`, never by reading the archives
 directly:
 
 ```bash
-py -m rhengine.alpha.external --catalog --min-t 2
-py -m rhengine.alpha.external --decay --top 30        # is this signal dead in my era?
-py -m rhengine.alpha.external --corr osap:Mom12m jkp:qmj aqr:BAB_US
-py -m rhengine.alpha.external --long-only X --vs GP Mom12m AssetGrowth ShareIss5Y
+py -m atlengine.alpha.external --catalog --min-t 2
+py -m atlengine.alpha.external --decay --top 30        # is this signal dead in my era?
+py -m atlengine.alpha.external --corr osap:Mom12m jkp:qmj aqr:BAB_US
+py -m atlengine.alpha.external --long-only X --vs GP Mom12m AssetGrowth ShareIss5Y
 ```
 
 ### The four archives
@@ -337,7 +337,7 @@ closing warning — ease of implementation does not move a prior that low.
 
 Rebuilt from the above, sitting alongside it: `research_data/*.csv` (French
 portfolio extracts), `_panel_cache.pkl`, `_coverage.json`, `splits.json.gz`, and
-the `rmx*_is/oos.json` result files. Regenerate via `py -m rhengine.alpha.panel`
+the `rmx*_is/oos.json` result files. Regenerate via `py -m atlengine.alpha.panel`
 and the `scripts/fetch_*.py` set.
 
 ---
@@ -345,7 +345,7 @@ and the `scripts/fetch_*.py` set.
 ## Part 3 — the Python dependencies
 
 Three tiers in [pyproject.toml](../pyproject.toml). The split exists because
-`rhengine` is **shipped to RobinhoodAgent and Nydex**, and neither should
+`atlengine` is **shipped to RobinhoodAgent and Nydex**, and neither should
 inherit a scientific stack in order to score six strategies.
 
 | Tier | Install | Adds | For |
@@ -371,14 +371,14 @@ exactly this reason.
 
 ### Known gap — the `sim` tier cannot run the alpha stack
 
-`rhengine/alpha/stats.py` line 24 does an unguarded
+`atlengine/alpha/stats.py` line 24 does an unguarded
 `from scipy import stats as sps`, and it is imported by `blend`, `external`,
 `rmx`, `rmxb`, `rmxd`, `rmxq` and `validation` — essentially every research CLI
 in `alpha/`. **scipy is declared only in the `analysis` extra.** So a clean
 `pip install -e .[sim]` produces an environment where
 
 ```bash
-py -m rhengine.alpha.rmxb --lo 2010-07-01 --hi 2018-12-31
+py -m atlengine.alpha.rmxb --lo 2010-07-01 --hi 2018-12-31
 ```
 
 fails on ImportError. The `sim` extra's own comment lists "backtest, montecarlo,
@@ -399,7 +399,7 @@ and that decision belongs to whoever owns those installs.
 
 Live in [CLAUDE.md](../CLAUDE.md) and are not repeated beyond the two that bite
 most often: Python is `py` (never `python`/`python3`), and after editing
-`rhengine/` a notebook needs **Restart Kernel** — Run All keeps the old module.
+`atlengine/` a notebook needs **Restart Kernel** — Run All keeps the old module.
 
 ---
 
@@ -470,11 +470,11 @@ and warns its data can be delayed, incomplete or wrong.
 - **Eyeballing order flow on crypto.** Footprint, CVD and liquidation maps
   across venues are views [BTC-2026-08-22.md](BTC-2026-08-22.md) and
   [CRYPTO-2026-08-22.md](CRYPTO-2026-08-22.md) had to build from raw feeds.
-  Use it to look, then measure with `rhengine/crypto.py` / `btc.py`.
+  Use it to look, then measure with `atlengine/crypto.py` / `btc.py`.
 - **Prediction-market odds beside the underlying.** A Polymarket line on one
   chart with spot is a quick visual check on the price-lag question in
   [INTAKE-2026-10-26.md](INTAKE-2026-10-26.md) §A. The measurement stays in
-  `rhengine/weather_lag.py`; the chart proves nothing.
+  `atlengine/weather_lag.py`; the chart proves nothing.
 
 **What stops it being more.**
 

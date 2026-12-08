@@ -24,7 +24,7 @@ from unittest import mock
 
 import pandas as pd
 
-from rhengine.alpha import live
+from atlengine.alpha import live
 
 
 def _book(n=30):
@@ -279,7 +279,7 @@ class PanelNamingConvention(unittest.TestCase):
 
     def test_panel_columns_use_the_dotted_membership_ticker(self):
         try:
-            from rhengine.alpha.rmx import load_panel
+            from atlengine.alpha.rmx import load_panel
             cols = set(load_panel().adj.columns)
         except Exception as e:                      # no cached panel on CI
             self.skipTest(f"panel unavailable: {e}")

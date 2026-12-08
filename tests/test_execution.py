@@ -34,7 +34,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.execution import (  # noqa: E402
+from atlengine.execution import (  # noqa: E402
     DEFAULT_SPREAD_GATE_PCT,
     bps_round_trip,
     needs_block_desk,
@@ -149,7 +149,7 @@ class TestConfigResolution(unittest.TestCase):
     def test_real_config_parses(self):
         """The shipped config.json must actually carry a usable value."""
         import json
-        from rhengine._paths import app_path
+        from atlengine._paths import app_path
         with open(app_path("config.json")) as f:
             cfg = json.load(f)
         pct = resolve_spread_gate_pct(cfg)

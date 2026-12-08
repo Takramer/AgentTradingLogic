@@ -9,10 +9,10 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from rhengine.alpha.book import DELIST_RETURN, run_book
-from rhengine.alpha.signals import RMXConfig, composite_score, trend_ok, vol_scale, zscore
-from rhengine.alpha.stats import alpha_beta, perf
-from rhengine.alpha.validation import block_bootstrap, drop_best
+from atlengine.alpha.book import DELIST_RETURN, run_book
+from atlengine.alpha.signals import RMXConfig, composite_score, trend_ok, vol_scale, zscore
+from atlengine.alpha.stats import alpha_beta, perf
+from atlengine.alpha.validation import block_bootstrap, drop_best
 
 
 def _cal(n=500, start="2010-01-04"):

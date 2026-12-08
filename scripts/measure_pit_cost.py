@@ -24,11 +24,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 
-from rhengine.backtest import run_backtest_on, _iso_date
-from rhengine.costs import breakeven_cost_bps
-from rhengine.data_local import PitMembership, pit_membership, resolve_watchlist
-from rhengine.market_data import fetch_bars_batch_massive
-from rhengine.portfolio import simulate_portfolio, sessions_from_bars
+from atlengine.backtest import run_backtest_on, _iso_date
+from atlengine.costs import breakeven_cost_bps
+from atlengine.data_local import PitMembership, pit_membership, resolve_watchlist
+from atlengine.market_data import fetch_bars_batch_massive
+from atlengine.portfolio import simulate_portfolio, sessions_from_bars
 
 LOOKBACK = 400
 COST = 30.0

@@ -26,7 +26,7 @@ import numpy as np
 
 from autostrat_lab import (apply_cost, day_clustered_t, load_bars, mc_p50,
                            run_parallel, universe)
-from rhengine.portfolio import simulate_portfolio, sessions_from_bars
+from atlengine.portfolio import simulate_portfolio, sessions_from_bars
 
 CONFIGS = [
     # label,                 target, hold

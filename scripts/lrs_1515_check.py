@@ -22,7 +22,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts")]
 import lrs_check as L                                   # noqa: E402
-from rhengine.data_local import fetch_yahoo              # noqa: E402
+from atlengine.data_local import fetch_yahoo              # noqa: E402
 
 LO, HI = "2016-07-01", "2026-09-30"
 

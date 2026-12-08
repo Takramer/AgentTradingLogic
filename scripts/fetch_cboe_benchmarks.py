@@ -137,7 +137,7 @@ def main():
     with open(os.path.join(OUT, "_manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1, sort_keys=True)
     print(f"\nwrote {OUT}")
-    print("next: py -m rhengine.alpha.buywrite")
+    print("next: py -m atlengine.alpha.buywrite")
 
 
 if __name__ == "__main__":

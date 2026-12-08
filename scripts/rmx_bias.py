@@ -20,10 +20,10 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.book import buy_and_hold, equal_weight_universe   # noqa: E402
-from rhengine.alpha.panel import Panel, coverage_by_year               # noqa: E402
-from rhengine.alpha.rmx import load_panel                              # noqa: E402
-from rhengine.alpha.stats import Perf, perf                            # noqa: E402
+from atlengine.alpha.book import buy_and_hold, equal_weight_universe   # noqa: E402
+from atlengine.alpha.panel import Panel, coverage_by_year               # noqa: E402
+from atlengine.alpha.rmx import load_panel                              # noqa: E402
+from atlengine.alpha.stats import Perf, perf                            # noqa: E402
 
 RSP_START = "2003-06-01"        # RSP's own inception is 2003-05-01
 

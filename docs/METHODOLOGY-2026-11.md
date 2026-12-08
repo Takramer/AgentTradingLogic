@@ -8,7 +8,7 @@ agentic account (stocks, options, swing, intraday, earnings, LEAPS — anything)
 **LRS-2x** — hold a 2x S&P 500 fund (SSO) while SPY closes above its 200-day
 average, hold T-bills (SGOV) when it closes below. Published in 2016, replicated
 here on 100 years of data, and it kept beating the market in the ten years
-*after* publication. Built as `rhengine/alpha/lrs.py`, status `manual`.
+*after* publication. Built as `atlengine/alpha/lrs.py`, status `manual`.
 
 It beats the index **in raw return, by taking more market risk when the trend
 is up** — not by picking stocks. Its after-publication Sharpe (0.75) equals the
@@ -118,7 +118,7 @@ and the lag-2 one the repo can actually trade. SSO and SGOV both quoted a
 
 The first run of this test was invalid: `fetch_yahoo(adjust=False)` returned
 cached adjusted bars because both shared one cache file. Fixed in
-`rhengine/data_local.py` (`tests/test_data_local_cache.py`); every number
+`atlengine/data_local.py` (`tests/test_data_local_cache.py`); every number
 above comes from the rerun, where the one-minute 16:00 bar matches Yahoo's
 close to a median 0.008%.
 
@@ -246,8 +246,8 @@ RobinhoodAgent branch `feature/lrs2x`, **unarmed**. `books.lrs2x` stays as the
 research reference. The engine side runs on its own:
 
 ```bash
-.venv/bin/python -m rhengine.alpha.lrs --vt                     # dry-run target
-.venv/bin/python -m rhengine.alpha.lrs --vt --live-price 761.08 # 15:15 rule
+.venv/bin/python -m atlengine.alpha.lrs --vt                     # dry-run target
+.venv/bin/python -m atlengine.alpha.lrs --vt --live-price 761.08 # 15:15 rule
 .venv/bin/python scripts/lrs_variants_check.py                  # the evidence
 ```
 
@@ -286,7 +286,7 @@ Two keys arm it, and both must turn:
 | Key | Where | Shipped |
 |---|---|---|
 | `lrs.enabled` | RobinhoodAgent `config.json` | `false` |
-| `books.lrs_vt.status == "autonomous"` | engine `rhengine/strategies.json` | `"manual"` |
+| `books.lrs_vt.status == "autonomous"` | engine `atlengine/strategies.json` | `"manual"` |
 
 With only the first, the plan carries `dry_run_orders` that Stage 2 never
 places. None of the three funds is banned; `banned_instruments` holds only

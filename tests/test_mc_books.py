@@ -32,11 +32,11 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine import mc_books as MB
-from rhengine.alpha import blend as BL
-from rhengine.alpha import rmxb as RB
-from rhengine.alpha import sleeves as S
-from rhengine.alpha.panel import Panel
+from atlengine import mc_books as MB
+from atlengine.alpha import blend as BL
+from atlengine.alpha import rmxb as RB
+from atlengine.alpha import sleeves as S
+from atlengine.alpha.panel import Panel
 
 
 # ------------------------------------------------------------------- fixtures
@@ -434,8 +434,8 @@ class TestBookMonteCarlo(unittest.TestCase):
 
     def test_book_specs_name_the_two_shipped_books(self):
         self.assertEqual(set(MB.BOOK_SPECS), {"RMX-B", "RMX-C"})
-        self.assertEqual(MB.BOOK_SPECS["RMX-B"]["module"], "rhengine.alpha.rmxb")
-        self.assertEqual(MB.BOOK_SPECS["RMX-C"]["module"], "rhengine.alpha.blend")
+        self.assertEqual(MB.BOOK_SPECS["RMX-B"]["module"], "atlengine.alpha.rmxb")
+        self.assertEqual(MB.BOOK_SPECS["RMX-C"]["module"], "atlengine.alpha.blend")
 
 
 class TestPanelFingerprint(unittest.TestCase):

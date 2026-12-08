@@ -1,9 +1,9 @@
 """intraday — research harness for day-trading rules on one-minute bars.
 
-A separate project from the swing-trading research in `rhengine/`. Nothing
+A separate project from the swing-trading research in `atlengine/`. Nothing
 decided there (its rejected signals, verdicts, holdouts or trial ledger) is
 assumed here; no day-trading rule has been chosen yet. The only things shared
-are statistics helpers (`rhengine.trials` maths, `rhengine.alpha.stats`).
+are statistics helpers (`atlengine.trials` maths, `atlengine.alpha.stats`).
 See intraday/CLAUDE.md and intraday/docs/GUIDE.md.
 
 The harness backtests a rule, then runs the checks that catch a backtest

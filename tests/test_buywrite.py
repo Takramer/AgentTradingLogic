@@ -29,8 +29,8 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha import buywrite  # noqa: E402
-from rhengine.alpha.stats import alpha_beta, monthly  # noqa: E402
+from atlengine.alpha import buywrite  # noqa: E402
+from atlengine.alpha.stats import alpha_beta, monthly  # noqa: E402
 
 HAVE = all(os.path.exists(os.path.join(buywrite.CBOE, f"{n}.csv"))
            for n in ("BXM", "PUT", "SP500TR", "GSPC"))

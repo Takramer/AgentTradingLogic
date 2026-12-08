@@ -24,9 +24,9 @@ from scipy import stats as sps
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.fundamentals import Fundamentals          # noqa: E402
-from rhengine.alpha.rmx import load_panel                     # noqa: E402
-from rhengine.alpha.stats import _newey_west_ols              # noqa: E402
+from atlengine.alpha.fundamentals import Fundamentals          # noqa: E402
+from atlengine.alpha.rmx import load_panel                     # noqa: E402
+from atlengine.alpha.stats import _newey_west_ols              # noqa: E402
 
 SIGNALS = ["op_be", "gp_at", "op_be_proxy", "roa", "net_margin", "asset_growth"]
 NEGATIVE = {"asset_growth"}      # investment is a negative predictor

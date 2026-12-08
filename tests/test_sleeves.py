@@ -33,7 +33,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha import sleeves as S
+from atlengine.alpha import sleeves as S
 
 
 class _FakePanel:

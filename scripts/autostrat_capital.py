@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from autostrat_lab import day_clustered_t, load_bars, mc_p50
-from rhengine.portfolio import _schedule, sessions_from_bars, simulate_portfolio
+from atlengine.portfolio import _schedule, sessions_from_bars, simulate_portfolio
 
 
 def utilisation(trades, sessions, risk_pct, max_positions, max_heat_pct,

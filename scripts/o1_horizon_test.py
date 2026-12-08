@@ -33,8 +33,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 
-from rhengine.backtest import _iso_date, run_backtest_on
-from rhengine.portfolio import simulate_portfolio, sessions_from_bars
+from atlengine.backtest import _iso_date, run_backtest_on
+from atlengine.portfolio import simulate_portfolio, sessions_from_bars
 
 CACHE = "tests/yahoo_cache"
 LONG_WINDOW = 756 + 252 + 21 + 1          # 1030 bars before the long arm scores

@@ -1,7 +1,7 @@
 """rmx_ic.py — cross-sectional information coefficients for the candidate legs.
 
 Before arguing about portfolio construction, establish whether the raw signals
-rank next month's return at all. This is the question `rhengine/ic.py` asked of
+rank next month's return at all. This is the question `atlengine/ic.py` asked of
 the old sleeves, asked here on non-overlapping MONTHLY observations so the
 t-stat means something (audit FC-3: the old IC t-stats pooled overlapping
 daily signals and were inflated ~5.5x).
@@ -26,8 +26,8 @@ from scipy import stats as sps
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.rmx import load_panel                                # noqa: E402
-from rhengine.alpha.signals import build_monthly, residual_stats         # noqa: E402
+from atlengine.alpha.rmx import load_panel                                # noqa: E402
+from atlengine.alpha.signals import build_monthly, residual_stats         # noqa: E402
 
 
 def tstat(x: pd.Series) -> float:

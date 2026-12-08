@@ -1,6 +1,6 @@
 # Options accumulator — operating guide
 
-**Built 2026-07-31.** `rhengine/options_registry.py`, 11 tests in
+**Built 2026-07-31.** `atlengine/options_registry.py`, 11 tests in
 `tests/test_options_registry.py` (228 passing overall). Seeded with 10 SPY
 contracts captured 2026-07-31T20:15Z.
 
@@ -27,18 +27,18 @@ pattern `scripts/rh_spreads.py report quotes.json` already uses.
 
 ```bash
 # 1. what to capture (offline). --iv adds the delta bands; see below.
-py -m rhengine.options_registry plan --symbol SPY --spot 746.81 --iv 0.16
+py -m atlengine.options_registry plan --symbol SPY --spot 746.81 --iv 0.16
 
 # 2. an AGENT runs the MCP calls the plan prints, and saves one file:
 #    {captured_at, underlying, spot, instruments:[...], quotes:[...]}
 #    instruments/quotes are the `data` blocks verbatim.
 
 # 3. fold it in (offline, idempotent)
-py -m rhengine.options_registry ingest capture.json
+py -m atlengine.options_registry ingest capture.json
 
 # 4. where things stand
-py -m rhengine.options_registry status
-py -m rhengine.options_registry due        # expired => measurable
+py -m atlengine.options_registry status
+py -m atlengine.options_registry due        # expired => measurable
 ```
 
 Step 3 is **idempotent**: re-running a capture stores nothing and reports the

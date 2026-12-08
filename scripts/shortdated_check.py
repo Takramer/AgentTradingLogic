@@ -2,7 +2,7 @@
 
 Pre-registered in the trial ledger (family options_shortdated) before any
 return was computed. Same test that judged the monthly BXM/PUT on 2026-08-01
-(rhengine/alpha/buywrite.py): alpha against a static beta*SP500TR + (1-beta)*cash
+(atlengine/alpha/buywrite.py): alpha against a static beta*SP500TR + (1-beta)*cash
 blend, because a premium seller runs at beta ~0.5 and "loses to the index" is
 the wrong question.
 
@@ -25,8 +25,8 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from rhengine.alpha.buywrite import daily_returns, load_rf_daily, load_series  # noqa: E402
-from rhengine.alpha.stats import compare  # noqa: E402
+from atlengine.alpha.buywrite import daily_returns, load_rf_daily, load_series  # noqa: E402
+from atlengine.alpha.stats import compare  # noqa: E402
 
 
 def blend(r: pd.Series, tr: pd.Series, rf: pd.Series) -> tuple[pd.Series, float]:

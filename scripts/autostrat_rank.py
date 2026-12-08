@@ -39,8 +39,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 from autostrat_lab import apply_cost, day_clustered_t, load_bars, run_parallel, universe
-from rhengine.backtest import _iso_date
-from rhengine.portfolio import _schedule, sessions_from_bars
+from atlengine.backtest import _iso_date
+from atlengine.portfolio import _schedule, sessions_from_bars
 
 RANKERS = ["arrival", "random", "mom12_1", "rev1m", "atrpct", "dollarvol"]
 

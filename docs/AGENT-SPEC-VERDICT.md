@@ -281,7 +281,7 @@ touched.
 
 ### Survivor 1 — the spread gate: built, and it is not decoration
 
-`rhengine/execution.py` (+ `config.json` `execution.spread_gate_pct`, 16 tests).
+`atlengine/execution.py` (+ `config.json` `execution.spread_gate_pct`, 16 tests).
 The spec default of 1.0% is kept, because this repo does not silently retune a
 source parameter, and the value is configurable so a house number can be set
 later.
@@ -325,7 +325,7 @@ provider to build:
 | historicals on an expired contract | **full contract life**, given the UUID |
 
 So IV must be **derived** by inverting Black-Scholes from the option price —
-built and tested in `rhengine/market_data_options.py` (17 tests): `implied_vol`,
+built and tested in `atlengine/market_data_options.py` (17 tests): `implied_vol`,
 `realised_vol`, `vrp`, `bs_price`, `has_vol_information`.
 
 The useful discovery is about sequencing. Option *price* history is fully

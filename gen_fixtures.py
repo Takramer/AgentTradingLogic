@@ -12,7 +12,7 @@ import json
 import os
 import random
 
-from rhengine.indicators import (
+from atlengine.indicators import (
     score_ticker, classify_spy_regime, estimate_vix_regime, spec_defaults,
 )
 
@@ -91,10 +91,10 @@ def build_adapter_cases():
     docs.polymarket.com, 2026-07). If either venue changes schema, updating
     a raw here is a DELIBERATE act reviewed via the fixture diff — same
     contract as the engine golden vectors."""
-    from rhengine.market_data_kalshi import (
+    from atlengine.market_data_kalshi import (
         parse_exchange_status, parse_candlesticks, score_prob_shift,
     )
-    from rhengine.market_data_polymarket import (
+    from atlengine.market_data_polymarket import (
         parse_gamma_market, parse_prices_history, score_implied_prob,
     )
 
@@ -154,8 +154,8 @@ def build_adapter_cases():
     for s in (status_exp_open, status_exp_halted):
         s.pop("checked_at")  # wall-clock — excluded from the golden contract
 
-    from rhengine.market_data_fred import parse_observations, macro_flags
-    from rhengine.market_data_av import parse_earnings, sue_gate
+    from atlengine.market_data_fred import parse_observations, macro_flags
+    from atlengine.market_data_av import parse_earnings, sue_gate
 
     fred_obs = {"observations": [
         {"date": "2026-07-15", "value": "0.42"},

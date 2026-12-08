@@ -23,7 +23,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from intraday import validate as V  # noqa: E402
-from rhengine import trials as T  # noqa: E402
+from atlengine import trials as T  # noqa: E402
 
 LO, HI, CAP, SLIP, SEC = "2016-01-04", "2024-12-31", 10_000.0, 0.01, 20.60e-6
 BARS = os.path.join(ROOT, "intraday", "data", "SPY_rth.pkl")

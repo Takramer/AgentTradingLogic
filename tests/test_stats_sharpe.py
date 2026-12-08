@@ -1,4 +1,4 @@
-"""Tests for the Sharpe honesty columns in rhengine/alpha/stats.py (2026-08-17).
+"""Tests for the Sharpe honesty columns in atlengine/alpha/stats.py (2026-08-17).
 
 Every Sharpe this repo printed before today was a point estimate with no
 standard error and a hard-coded sqrt(252). These pin the three things that
@@ -19,7 +19,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from rhengine.alpha import stats as S
+from atlengine.alpha import stats as S
 
 
 class TestSharpeSE(unittest.TestCase):

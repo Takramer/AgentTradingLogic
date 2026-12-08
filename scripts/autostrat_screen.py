@@ -35,7 +35,7 @@ import numpy as np
 
 from autostrat_dollarday import attach, dayt
 from autostrat_lab import apply_cost, day_clustered_t, load_bars, run_parallel, universe
-from rhengine.portfolio import sessions_from_bars
+from atlengine.portfolio import sessions_from_bars
 
 
 def main():
@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--hold", type=int, default=30)
     args = ap.parse_args()
 
-    sj = json.load(open("rhengine/strategies.json"))
+    sj = json.load(open("atlengine/strategies.json"))
     sj = sj.get("strategies", sj)
     if args.strategies:
         names = [s.strip() for s in args.strategies.split(",") if s.strip()]

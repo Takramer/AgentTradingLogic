@@ -48,7 +48,7 @@ was read.
 
 Levels are the 2026-07-31 close, read from the Robinhood chain and quote
 endpoints on 2026-08-01. Reproduce with
-`py -m rhengine.options_spec --capital <n>`.
+`py -m atlengine.options_spec --capital <n>`.
 
 ### The wheel is not available, and not because of money
 
@@ -108,10 +108,10 @@ Three things. None of them can produce a trading decision, and that is
 deliberate — the same discipline as `market_data_options.py` and
 `options_costs.py`.
 
-### 3a. `rhengine/options_spec.py` — the parameter corpus with provenance
+### 3a. `atlengine/options_spec.py` — the parameter corpus with provenance
 
 Every numeric rule any source states, recorded with **which sources state it**.
-`py -m rhengine.options_spec`.
+`py -m atlengine.options_spec`.
 
 Provenance is the point. "Stop at 2× the credit received" appears in two
 independently written sources; "only trade if VIX is above 14" appears in one.
@@ -164,7 +164,7 @@ manufacture a consensus the corpus does not have.
 This is the only change with a consequence beyond documentation, and it closes a
 gap that was silently costing sample every day.
 
-`rhengine/options_registry.py`:
+`atlengine/options_registry.py`:
 
 | change | why |
 |---|---|
@@ -189,7 +189,7 @@ sampling as a change in the market.
 New capture command:
 
 ```bash
-py -m rhengine.options_registry plan --symbol SPY --spot 746.81 --iv 0.16
+py -m atlengine.options_registry plan --symbol SPY --spot 746.81 --iv 0.16
 ```
 
 Without `--iv` the delta bands are skipped and the plan says so. An invented IV
@@ -250,7 +250,7 @@ mechanical indices, and they are now fetched, measured and pinned by tests.
 
 ```bash
 py scripts/fetch_cboe_benchmarks.py     # ^BXM ^PUT ^SP500TR ^GSPC -> external/cboe
-py -m rhengine.alpha.buywrite           # the report below
+py -m atlengine.alpha.buywrite           # the report below
 ```
 
 - **BXM** — long the S&P, short a 1-month ATM call, rolled monthly. The
@@ -413,21 +413,21 @@ orders is the broker's own position.
 ## 8. Running it
 
 ```bash
-py -m rhengine.options_spec                       # parameters + provenance
-py -m rhengine.options_spec --conflicts           # only where sources disagree
-py -m rhengine.options_spec --capital 2000        # what an account can hold
-py -m rhengine.options_spec --strikes --spot 746.81 --iv 0.16 --dte 1
+py -m atlengine.options_spec                       # parameters + provenance
+py -m atlengine.options_spec --conflicts           # only where sources disagree
+py -m atlengine.options_spec --capital 2000        # what an account can hold
+py -m atlengine.options_spec --strikes --spot 746.81 --iv 0.16 --dte 1
 
 # the daily capture, now including 0DTE and the delta bands
-py -m rhengine.options_registry plan --symbol SPY --spot <spot> --iv <atm iv>
-py -m rhengine.options_registry ingest capture.json
-py -m rhengine.options_registry status
+py -m atlengine.options_registry plan --symbol SPY --spot <spot> --iv <atm iv>
+py -m atlengine.options_registry ingest capture.json
+py -m atlengine.options_registry status
 
 # the published record for premium selling
 py scripts/fetch_cboe_benchmarks.py               # ^BXM ^PUT ^SP500TR ^GSPC
-py -m rhengine.alpha.buywrite                     # full report
-py -m rhengine.alpha.buywrite --decades
-py -m rhengine.alpha.buywrite --since 2016-08-01  # the "last decade" claim
+py -m atlengine.alpha.buywrite                     # full report
+py -m atlengine.alpha.buywrite --decades
+py -m atlengine.alpha.buywrite --since 2016-08-01  # the "last decade" claim
 ```
 
 Tests: 53 added (`test_options_spec.py` 25, `test_options_registry.py` 7,

@@ -128,7 +128,7 @@ behaviour, and `test_perf_suppresses_an_unmeasurable_adjustment` pins it.
 
 ## What shipped
 
-`rhengine/alpha/stats.py` — `sharpe_se`, `sharpe_ci`, `autocorrelations`,
+`atlengine/alpha/stats.py` — `sharpe_se`, `sharpe_ci`, `autocorrelations`,
 `lo_eta`, `lo_eta_null_band`; `Perf` gains six defaulted fields
 (`sharpe_se`, `sharpe_ci_lo/hi`, `ac1`, `sharpe_monthly`, `sharpe_lo2002`,
 plus the raw `lo_eta` and its band) so dicts written before today still

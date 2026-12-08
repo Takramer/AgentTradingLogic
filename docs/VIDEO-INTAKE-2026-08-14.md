@@ -15,7 +15,7 @@ source playlist, prior-triage marker), regenerable with
 
 `docs/CLAUDE-RESEARCH-RULES.md` and CLAUDE.md rule 4: evidence comes from the
 published record (`research_data/external/`, Ken French, OSAP/JKP) or from
-`rhengine/alpha/book.py`. **A video is not evidence.** It can supply a
+`atlengine/alpha/book.py`. **A video is not evidence.** It can supply a
 *hypothesis*, a *method*, or a *warning*. It cannot supply a result.
 
 **What I could and could not read.** YouTube renders client-side and there is no
@@ -76,11 +76,11 @@ is counted rather than forgotten.
 **25,000 backtests is not a search for an edge. It is a draw from the maximum of
 25,000 nulls, and that draw has a known distribution.**
 
-`rhengine/trials.py` computes it. Under the null — every one of those 25,000
+`atlengine/trials.py` computes it. Under the null — every one of those 25,000
 variants worthless — the *expected best* t-statistic is:
 
 ```
-py -m rhengine.trials expected-max 25000
+py -m atlengine.trials expected-max 25000
 trials              : 25000
 E[max t] under null : 4.08
 required t @ 0.05   : 4.75
@@ -268,8 +268,8 @@ procedure — sweep, rank, publish the top — at three scales, and the scale is
 only number in them that can be evaluated without watching anything.
 
 ```
-py -m rhengine.trials expected-max 143000
-py -m rhengine.trials expected-max 143000 --rho 0.9
+py -m atlengine.trials expected-max 143000
+py -m atlengine.trials expected-max 143000 --rho 0.9
 ```
 
 | sweep | E[max t], ρ=0 | required t, ρ=0 | E[max t], ρ=0.9 | effective trials | required t |
@@ -355,7 +355,7 @@ permutation-test video:
 
 | thread | where in the playlists | what this repo already has |
 |---|---|---|
-| **cross-validation of strategies** | MemLabs Accelerator Part 7 | `rhengine/crossval.py` — blocked CV with purge/embargo, `--by-regime` |
+| **cross-validation of strategies** | MemLabs Accelerator Part 7 | `atlengine/crossval.py` — blocked CV with purge/embargo, `--by-regime` |
 | **volatility targeting / position sizing** | HangukQuant QT101 parts 11–12 (instrument-level and strategy-level vol targeting) | `sleeves.scale_by_own_vol`, `blend.py --vol-scale` (on for momentum), `rmxb.py --vol-scale-momentum` (off) |
 | **mean reversion as a strategy class** | QuantInsti "Advanced" ×2 Ernie Chan videos, plus 10-categories webinar | already screened and **negative**: `STreversal` d_t −1.03/−0.57/−0.84 in every window, RSI-2 rejected, `consolidation` retired |
 
@@ -441,18 +441,18 @@ rows with a `prior_triage` column marking the five already-seen videos.
 
 ## What was implemented (batch 1)
 
-**`rhengine/trials.py` + `research_data/trials.jsonl` + `tests/test_trials.py`
+**`atlengine/trials.py` + `research_data/trials.jsonl` + `tests/test_trials.py`
 (18 tests) — the append-only experiment ledger the audit ordered on 2026-07-24
 and nobody built, plus the arithmetic that makes it bite.**
 
 ### The module
 
 ```bash
-py -m rhengine.trials report                 # counts + required t, per family
-py -m rhengine.trials report --family rmx --t 2.54
-py -m rhengine.trials list --family sleeves
-py -m rhengine.trials expected-max 25000     # what luck alone scores
-py -m rhengine.trials log --family sleeves --label "..." --kind structural \
+py -m atlengine.trials report                 # counts + required t, per family
+py -m atlengine.trials report --family rmx --t 2.54
+py -m atlengine.trials list --family sleeves
+py -m atlengine.trials expected-max 25000     # what luck alone scores
+py -m atlengine.trials log --family sleeves --label "..." --kind structural \
     --outcome rejected --source docs/RMX-C.md
 ```
 
@@ -568,7 +568,7 @@ already existed.
   properly means clustering the trial return series, which this repo does not
   retain per trial. Logged as the open item behind the ρ=0 reporting rule.
 - ~~**Still no bar-permutation null.**~~ **BUILT 2026-08-14** as
-  `rhengine/barperm.py` (+15 tests) after the corpus was triaged — see
+  `atlengine/barperm.py` (+15 tests) after the corpus was triaged — see
   §"The one thing 389 videos actually produced" below.
 
 ---
@@ -580,7 +580,7 @@ across `VIDEO-INTAKE-2026-07-31.md` (21) and this document (368) is **zero
 signals, zero strategies, zero usable numbers.** Two things came out.
 
 **The trials ledger is the weaker of the two, and its credit belongs elsewhere.**
-Cluster G frames `rhengine/trials.py` as coming from the 25,000-strategy video,
+Cluster G frames `atlengine/trials.py` as coming from the 25,000-strategy video,
 and that is true about the *urgency* but not the *information*: the 2026-07-24
 audit had already specified it (FC-14 remediation, §8 Phase 0, naming
 `experiments.jsonl` and the ">=12 known trials" backfill). The video supplied a
@@ -591,7 +591,7 @@ correlation correction — was derived here, not taken from any video.
 video, Cluster A #2 of the 2026-07-31 intake.** Deferred there, deferred again in
 both 2026-08-14 batches, built now.
 
-## `rhengine/barperm.py` — the bar-permutation null (16 tests)
+## `atlengine/barperm.py` — the bar-permutation null (16 tests)
 
 The third member of the null-test family. What each can and cannot ask:
 

@@ -37,9 +37,9 @@ import numpy as np
 import pandas as pd
 
 # Shared statistics only: the trial-ledger maths and Sharpe/Newey-West helpers.
-# No swing-trading rule, ledger or result is read from rhengine.
-from rhengine import trials as T
-from rhengine.alpha import stats as S
+# No swing-trading rule, ledger or result is read from atlengine.
+from atlengine import trials as T
+from atlengine.alpha import stats as S
 from .engine import (LookAheadError, Result, Strategy, _session_bounds, backtest,
                      causality_check)
 from .instruments import Instrument
@@ -47,7 +47,7 @@ from .strategies import SessionDrift
 
 FAMILY = "intraday"
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-LEDGER = os.path.join(DATA_DIR, "trials.jsonl")      # intraday's own; never rhengine's
+LEDGER = os.path.join(DATA_DIR, "trials.jsonl")      # intraday's own; never atlengine's
 HOLDOUT_LOG = os.path.join(DATA_DIR, "holdout.jsonl")
 MIN_SESSIONS, MIN_TRADES = 250, 100
 NW_LAGS = 5

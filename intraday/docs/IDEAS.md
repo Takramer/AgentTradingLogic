@@ -3,7 +3,7 @@
 **Started 2026-10-27.** Ideas for day-trading MES, what outside research says
 about each, and a draft rule exact enough to log as a trial. Sections 2 and 3
 have since been run: see [RESULTS.md](RESULTS.md). The rest are drafts to pick from, not settled rules, and
-nothing from the swing-trading work in `rhengine/` is applied to them. Workflow:
+nothing from the swing-trading work in `atlengine/` is applied to them. Workflow:
 [GUIDE.md](GUIDE.md).
 
 | idea | what outside research says | draft rule |

@@ -5,7 +5,7 @@
 whether the cache ends at D or at D+250 sessions. This test **fails today**."
 It fails for `data_local.massive_universe()`, which builds its ticker list from
 the most recent 20 cached sessions and then applies that list to all of history.
-It passes for `rhengine.alpha.panel.Panel.eligible`, which is the point.
+It passes for `atlengine.alpha.panel.Panel.eligible`, which is the point.
 
 These run on synthetic panels, so they need neither the research dataset nor a
 network.
@@ -15,11 +15,11 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from rhengine.alpha.book import run_book
-from rhengine.alpha.fundamentals import Fundamentals
-from rhengine.alpha.panel import MIN_DOLLAR_VOL, MIN_HISTORY_DAYS, MIN_PRICE, Panel
-from rhengine.alpha.rmxq import RMXQConfig, _weights
-from rhengine.alpha.timing import TimingConfig, build_schedule, month_end_index
+from atlengine.alpha.book import run_book
+from atlengine.alpha.fundamentals import Fundamentals
+from atlengine.alpha.panel import MIN_DOLLAR_VOL, MIN_HISTORY_DAYS, MIN_PRICE, Panel
+from atlengine.alpha.rmxq import RMXQConfig, _weights
+from atlengine.alpha.timing import TimingConfig, build_schedule, month_end_index
 
 
 def _panel(n_days=1400, tickers=("A", "B", "C", "D"), seed=0) -> Panel:

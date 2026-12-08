@@ -101,7 +101,7 @@ The `+6178R` headline was a zero-cost R-sum with no capital base. Only
 Eleven CLIs carried their own `--cost-bps` defaults (0.0 in
 backtest/portfolio/optimize/nulltest/montecarlo/ic, 5.0 elsewhere), and
 `tests/results/current_full.csv` was forensically confirmed generated at **0
-bps**. Now all resolve through `rhengine/costs.py` → `config.json`
+bps**. Now all resolve through `atlengine/costs.py` → `config.json`
 `costs.round_trip_bps = 30`.
 
 ### 7. Double-counted transaction cost
@@ -178,7 +178,7 @@ Use `py`. `tzdata` is required (installed). Stooq is blocked; Yahoo works.
 
 ### 15. Notebook kernel staleness
 
-After editing `rhengine/`, **Restart Kernel** — Run All alone keeps the old
+After editing `atlengine/`, **Restart Kernel** — Run All alone keeps the old
 module and silently reproduces the previous result.
 
 ### 16. Unicode in headless notebook runs

@@ -12,11 +12,11 @@ import os
 import tempfile
 import unittest
 
-from rhengine.market_data_kalshi import (
+from atlengine.market_data_kalshi import (
     parse_exchange_status, parse_candlesticks, score_prob_shift,
     fetch_prob_bars as kalshi_fetch_prob_bars,
 )
-from rhengine.market_data_polymarket import (
+from atlengine.market_data_polymarket import (
     parse_gamma_market, parse_prices_history, score_implied_prob,
     fetch_prob_bars as pm_fetch_prob_bars,
 )
@@ -147,14 +147,14 @@ class TestFredAdapter(unittest.TestCase):
         cls.fx = _load()
 
     def test_observations_parse(self):
-        from rhengine.market_data_fred import parse_observations
+        from atlengine.market_data_fred import parse_observations
         case = self.fx["fred_observations"]
         got = parse_observations(case["raw"])
         self.assertEqual(got, case["expected"])
         self.assertEqual(len(got), 2)  # "." missing-data row dropped
 
     def test_macro_flags(self):
-        from rhengine.market_data_fred import macro_flags
+        from atlengine.market_data_fred import macro_flags
         case = self.fx["fred_flags"]
         got = macro_flags(case["input_snap"])
         self.assertEqual(got, case["expected"])
@@ -163,7 +163,7 @@ class TestFredAdapter(unittest.TestCase):
         self.assertFalse(got["risk_on"])
 
     def test_flags_incomplete_snapshot_never_risk_on(self):
-        from rhengine.market_data_fred import macro_flags
+        from atlengine.market_data_fred import macro_flags
         got = macro_flags({"T10Y2Y": {"time": 0, "value": 0.5}})
         self.assertFalse(got["risk_on"])  # missing series = unknown, not safe
 
@@ -174,7 +174,7 @@ class TestAlphaVantageAdapter(unittest.TestCase):
         cls.fx = _load()
 
     def test_earnings_parse(self):
-        from rhengine.market_data_av import parse_earnings
+        from atlengine.market_data_av import parse_earnings
         case = self.fx["av_earnings"]
         got = parse_earnings(case["raw"])
         self.assertEqual(got, case["expected_events"])
@@ -182,7 +182,7 @@ class TestAlphaVantageAdapter(unittest.TestCase):
         self.assertEqual(got, sorted(got, key=lambda e: e["time"]))
 
     def test_sue_gate(self):
-        from rhengine.market_data_av import sue_gate
+        from atlengine.market_data_av import sue_gate
         case = self.fx["av_sue_gate"]
         got = sue_gate(case["input_events"], case["now_ms"],
                        min_surprise_pct=case["min_surprise_pct"])
@@ -191,7 +191,7 @@ class TestAlphaVantageAdapter(unittest.TestCase):
         self.assertEqual(got["direction"], "bear")  # -12.8% miss
 
     def test_sue_gate_outside_window(self):
-        from rhengine.market_data_av import sue_gate, DAY_MS
+        from atlengine.market_data_av import sue_gate, DAY_MS
         case = self.fx["av_sue_gate"]
         got = sue_gate(case["input_events"],
                        case["now_ms"] + 30 * DAY_MS)  # 35d after — stale

@@ -5,7 +5,7 @@ tickers a free vendor still serves. This test is not: an index level and a
 total-return mutual fund have no delisting bias, so `^GSPC` (1970 ->) and
 `VFINX` (1980 ->) give 56 and 46 uninterrupted years covering nine bear markets.
 
-Everything here runs through `rhengine.alpha.book`, so the numbers are
+Everything here runs through `atlengine.alpha.book`, so the numbers are
 mark-to-market, cost-charged and benchmark-compared like every other result in
 the post-audit stack.
 
@@ -23,10 +23,10 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.book import buy_and_hold, run_book                    # noqa: E402
-from rhengine.alpha.stats import Perf, alpha_beta, monthly, perf          # noqa: E402
-from rhengine.alpha.timing import TimingConfig, build_schedule, month_end_index  # noqa: E402
-from rhengine.alpha.validation import (block_bootstrap, calendar_years,   # noqa: E402
+from atlengine.alpha.book import buy_and_hold, run_book                    # noqa: E402
+from atlengine.alpha.stats import Perf, alpha_beta, monthly, perf          # noqa: E402
+from atlengine.alpha.timing import TimingConfig, build_schedule, month_end_index  # noqa: E402
+from atlengine.alpha.validation import (block_bootstrap, calendar_years,   # noqa: E402
                                        drop_best, walk_forward)
 
 BARS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -40,7 +40,7 @@ def series(sym: str) -> pd.Series:
 
 
 def load_rf(cal: pd.DatetimeIndex) -> pd.Series:
-    from rhengine.alpha.panel import Panel
+    from atlengine.alpha.panel import Panel
     rf, _ = Panel._french(cal)
     return rf.ffill().fillna(0.0)
 

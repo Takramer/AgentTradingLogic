@@ -39,7 +39,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from intraday import validate as V  # noqa: E402
-from rhengine import trials as T  # noqa: E402
+from atlengine import trials as T  # noqa: E402
 
 CSV = os.path.join(ROOT, "intraday", "data", "SSO_15m.csv")
 CAPITAL, SLIP, SEC_FEE = 10_000.0, 0.01, 27.8e-6

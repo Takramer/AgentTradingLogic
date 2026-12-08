@@ -20,12 +20,12 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.book import buy_and_hold, run_book                      # noqa: E402
-from rhengine.alpha.rmxd import (ABSMOM_MONTHS, TREND_MONTHS, build,        # noqa: E402
+from atlengine.alpha.book import buy_and_hold, run_book                      # noqa: E402
+from atlengine.alpha.rmxd import (ABSMOM_MONTHS, TREND_MONTHS, build,        # noqa: E402
                                  risk_free, schedule, series)
-from rhengine.alpha.stats import (Perf, alpha_beta, deflated_sharpe,        # noqa: E402
+from atlengine.alpha.stats import (Perf, alpha_beta, deflated_sharpe,        # noqa: E402
                                   monthly, perf)
-from rhengine.alpha.validation import (bear_episodes, block_bootstrap,      # noqa: E402
+from atlengine.alpha.validation import (bear_episodes, block_bootstrap,      # noqa: E402
                                        calendar_years, drop_best,
                                        random_timing_null, walk_forward)
 

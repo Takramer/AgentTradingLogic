@@ -1,10 +1,10 @@
 # Code map — which module owns what
 
-Two stacks share the `rhengine` package. Keep them straight.
+Two stacks share the `atlengine` package. Keep them straight.
 
 ---
 
-## A. Research stack — `rhengine/alpha/` (post-audit, authoritative)
+## A. Research stack — `atlengine/alpha/` (post-audit, authoritative)
 
 The **only** place performance numbers may come from.
 
@@ -29,7 +29,7 @@ The **only** place performance numbers may come from.
 **Rejected code stays in the tree, out of `DEFAULT_SLEEVES`**, so the rejection
 is reproducible.
 
-## B. Legacy engine — `rhengine/*.py`
+## B. Legacy engine — `atlengine/*.py`
 
 Shipped to RobinhoodAgent and Nydex. Its headline numbers were withdrawn by the
 audit and have **not** been re-established.
@@ -126,7 +126,7 @@ notebooks read.
 `ablation`, `walkforward`, `ic_tstats`, `crossval_sanity`, `montecarlo_refined`.
 ASCII-only so headless execution is safe. Each caches its trades CSV under
 `tests/results/` and recomputes only when its `REFRESH` flag is `True`. All draw
-through `rhengine/viz.py`.
+through `atlengine/viz.py`.
 
 ## F. Tests — `tests/`
 

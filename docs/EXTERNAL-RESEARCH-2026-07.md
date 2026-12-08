@@ -5,7 +5,7 @@
 > by the data**:
 >
 > - The published panel is on disk (389 series, 1926-2026) —
->   `scripts/fetch_external_factors.py`, `rhengine/alpha/external.py`.
+>   `scripts/fetch_external_factors.py`, `atlengine/alpha/external.py`.
 > - The Chen & Welch collapse reproduces on our copy: median **36.5 → 14.4 →
 >   13.8 bp/month** (pre-2005 / post-2005 / post-2015).
 > - The **seasonality sleeve proposed in §4 was rejected before being built**:
@@ -210,7 +210,7 @@ terms. Item 4 above is expanded there.
 
 Runners-up worth knowing: [tidy-finance/py-tidyfinance](https://github.com/tidy-finance/py-tidyfinance)
 (clean reference implementations of portfolio sorts, beta estimation, FF
-regressions — the textbook version of what `rhengine/alpha/` does);
+regressions — the textbook version of what `atlengine/alpha/` does);
 [mk0417/anomalies-replication-python](https://github.com/mk0417/anomalies-replication-python)
 (Chen-Zimmermann in Python, 96 portfolio-construction variants — useful for
 testing whether a result is construction-robust);
@@ -258,10 +258,10 @@ Every survivor in sections 1–4 shares a shape: **rank a universe on a slow
 signal, hold cap-weighted for a fixed period, size by volatility.** Nothing that
 survived is a per-ticker threshold trigger with ATR stops.
 
-`indicators.py` (1,282 lines) implements the second shape. `rhengine/alpha/`
+`indicators.py` (1,282 lines) implements the second shape. `atlengine/alpha/`
 (~2,100 lines across 12 modules) implements the first. The recommendation is
 therefore not "improve indicators.py" — it is **freeze it** (the golden vectors
-are the point) and route all new work through `rhengine/alpha/`.
+are the point) and route all new work through `atlengine/alpha/`.
 
 Two specific reasons the old shape suppresses returns rather than just failing
 to add:

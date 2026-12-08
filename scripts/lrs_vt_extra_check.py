@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lrs_1515_check as M                              # noqa: E402
 import lrs_check as L                                   # noqa: E402
 import lrs_variants_check as V                          # noqa: E402
-from rhengine.data_local import fetch_yahoo             # noqa: E402
+from atlengine.data_local import fetch_yahoo             # noqa: E402
 
 BOND_ER = 0.0015
 PERIODS = [("1963", "1981"), ("1982", "1999"), ("2000", "2019"), ("2020", "2026-09-30")]

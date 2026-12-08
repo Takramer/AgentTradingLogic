@@ -16,7 +16,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from rhengine import trials as T
+from atlengine import trials as T
 from intraday import data, engine, instruments as I, strategies as St
 from intraday import paper, validate as V
 
@@ -337,7 +337,7 @@ class TestData(unittest.TestCase):
 class TestNoExecution(unittest.TestCase):
     def test_package_contains_no_order_code(self):
         here = os.path.dirname(os.path.abspath(data.__file__))
-        banned = ("rhengine.execution", "from ..execution", "place_equity_order",
+        banned = ("atlengine.execution", "from ..execution", "place_equity_order",
                   "place_order", "submit_order", "import requests")
         for path in glob.glob(os.path.join(here, "*.py")):
             with open(path, encoding="utf-8") as fh:
@@ -348,7 +348,7 @@ class TestNoExecution(unittest.TestCase):
     def test_scripts_contain_no_order_code(self):
         # The scripts may fetch data (requests) but never route an order.
         here = os.path.join(os.path.dirname(os.path.abspath(data.__file__)), "scripts")
-        banned = ("rhengine.execution", "place_equity_order", "place_order",
+        banned = ("atlengine.execution", "place_equity_order", "place_order",
                   "submit_order", "/v2/orders")
         for path in glob.glob(os.path.join(here, "*.py")):
             with open(path, encoding="utf-8") as fh:
@@ -454,20 +454,20 @@ class TestPublishedRules(unittest.TestCase):
 
 
 class TestSilo(unittest.TestCase):
-    """intraday is its own project: it may borrow rhengine's statistics, never
+    """intraday is its own project: it may borrow atlengine's statistics, never
     its rules, data or ledger."""
 
     def test_only_shared_stats_imported(self):
         import re
         here = os.path.dirname(os.path.abspath(data.__file__))
-        allowed = {"rhengine.trials", "rhengine.alpha.stats"}
+        allowed = {"atlengine.trials", "atlengine.alpha.stats"}
         for path in glob.glob(os.path.join(here, "*.py")):
             with open(path, encoding="utf-8") as fh:
                 src = fh.read()
-            for m in re.finditer(r"^\s*from (rhengine[\w.]*) import (\w+)", src, re.M):
-                mod = m.group(1) if m.group(1) != "rhengine" else f"rhengine.{m.group(2)}"
-                if m.group(1) == "rhengine.alpha":
-                    mod = f"rhengine.alpha.{m.group(2)}"
+            for m in re.finditer(r"^\s*from (atlengine[\w.]*) import (\w+)", src, re.M):
+                mod = m.group(1) if m.group(1) != "atlengine" else f"atlengine.{m.group(2)}"
+                if m.group(1) == "atlengine.alpha":
+                    mod = f"atlengine.alpha.{m.group(2)}"
                 self.assertIn(mod, allowed, f"{os.path.basename(path)} imports {mod}")
 
     def test_own_ledger(self):

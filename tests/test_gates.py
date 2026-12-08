@@ -2,7 +2,7 @@
 
 import unittest
 
-from rhengine.gates import GateBook, DAY_MS
+from atlengine.gates import GateBook, DAY_MS
 
 T0 = 1_700_000_000_000
 

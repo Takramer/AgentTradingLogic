@@ -36,15 +36,15 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.alpha.blend import BlendConfig                    # noqa: E402
-from rhengine.alpha.blend import build as blend_build           # noqa: E402
-from rhengine.alpha.book import run_book                        # noqa: E402
-from rhengine.alpha.fundamentals import Fundamentals            # noqa: E402
-from rhengine.alpha.rmx import load_panel                       # noqa: E402
-from rhengine.alpha.rmxb import RMXBConfig, build_targets       # noqa: E402
-from rhengine.alpha.rmxq import market_cap                      # noqa: E402
-from rhengine.alpha.stats import alpha_beta, monthly, perf      # noqa: E402
-from rhengine.costs import (CAP_TIERS, TIER_NAMES, bps_for_caps,  # noqa: E402
+from atlengine.alpha.blend import BlendConfig                    # noqa: E402
+from atlengine.alpha.blend import build as blend_build           # noqa: E402
+from atlengine.alpha.book import run_book                        # noqa: E402
+from atlengine.alpha.fundamentals import Fundamentals            # noqa: E402
+from atlengine.alpha.rmx import load_panel                       # noqa: E402
+from atlengine.alpha.rmxb import RMXBConfig, build_targets       # noqa: E402
+from atlengine.alpha.rmxq import market_cap                      # noqa: E402
+from atlengine.alpha.stats import alpha_beta, monthly, perf      # noqa: E402
+from atlengine.costs import (CAP_TIERS, TIER_NAMES, bps_for_caps,  # noqa: E402
                             default_cost_bps, tier_of_caps)
 
 

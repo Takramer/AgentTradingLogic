@@ -28,7 +28,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine.options_costs import (  # noqa: E402
+from atlengine.options_costs import (  # noqa: E402
     EQUITY_ROUND_TRIP_BPS,
     analyse,
     breakeven_move_pct,

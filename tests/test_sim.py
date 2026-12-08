@@ -5,11 +5,11 @@ import os
 import tempfile
 import unittest
 
-from rhengine.backtest import run_backtest_on
-from rhengine.data_local import load_csv, synthetic_universe
-from rhengine.montecarlo import run_monte_carlo
-from rhengine.optimize import _cfg_with, _spec_values
-from rhengine.portfolio import sessions_from_bars, simulate_portfolio
+from atlengine.backtest import run_backtest_on
+from atlengine.data_local import load_csv, synthetic_universe
+from atlengine.montecarlo import run_monte_carlo
+from atlengine.optimize import _cfg_with, _spec_values
+from atlengine.portfolio import sessions_from_bars, simulate_portfolio
 
 
 def _cfg():
@@ -102,7 +102,7 @@ class TestPipeline(unittest.TestCase):
 
 class TestAblation(unittest.TestCase):
     def test_masks_partition_and_full_set(self):
-        from rhengine.ablate import evaluate_masks
+        from atlengine.ablate import evaluate_masks
         trades = [
             {"legs": "1111", "signal_date": "2024-01-05", "r_multiple": 1.0},
             {"legs": "1100", "signal_date": "2024-01-06", "r_multiple": -1.0},
@@ -121,7 +121,7 @@ class TestAblation(unittest.TestCase):
         self.assertIsNone(oos_st)
 
     def test_tstat_present(self):
-        from rhengine.backtest import _stats
+        from atlengine.backtest import _stats
         st = _stats([{"r_multiple": r} for r in (1.0, 1.2, 0.8, 1.1, 0.9)])
         self.assertGreater(st["t_stat"], 2.0)  # consistent positive edge
 
@@ -148,7 +148,7 @@ class TestLegMask(unittest.TestCase):
     """legMask gate: bit i set = leg i must pass; unmasked legs bypassed."""
 
     def _score(self, mask):
-        from rhengine.indicators import score_ticker, spec_defaults
+        from atlengine.indicators import score_ticker, spec_defaults
         bars_map, spy = synthetic_universe(n_tickers=6, n_bars=300, seed=42)
         th = dict(spec_defaults("residualmomentum"), legMask=mask)
         out = {}
@@ -159,7 +159,7 @@ class TestLegMask(unittest.TestCase):
         return out
 
     def test_mask_zero_is_identity(self):
-        from rhengine.indicators import score_ticker, spec_defaults
+        from atlengine.indicators import score_ticker, spec_defaults
         bars_map, spy = synthetic_universe(n_tickers=6, n_bars=300, seed=42)
         th0 = spec_defaults("residualmomentum")
         for t, bars in bars_map.items():
@@ -229,8 +229,8 @@ class TestAblationDiscriminates(unittest.TestCase):
         self.assertTrue(all(t["legs"][0] == "1" for t in trades))
 
     def test_evaluate_masks_separates_subsets(self):
-        from rhengine.ablate import evaluate_masks
-        from rhengine.backtest import _iso_date, WARMUP_BARS
+        from atlengine.ablate import evaluate_masks
+        from atlengine.backtest import _iso_date, WARMUP_BARS
         trades, spy = self._trades(1)
         dates = [_iso_date(b["time"]) for b in spy[WARMUP_BARS:]]
         rows = evaluate_masks(trades, 4, dates[int(len(dates) * 0.7)])
@@ -240,7 +240,7 @@ class TestAblationDiscriminates(unittest.TestCase):
 
     def test_degenerate_input_raises(self):
         """The guard is the tripwire if the root cause ever comes back."""
-        from rhengine.ablate import evaluate_masks, AblationDegenerateError
+        from atlengine.ablate import evaluate_masks, AblationDegenerateError
         flat = [{"legs": "1111", "signal_date": "2024-01-{:02d}".format(i % 28 + 1),
                  "r_multiple": 0.1} for i in range(50)]
         with self.assertRaises(AblationDegenerateError):
@@ -268,8 +268,8 @@ class TestCostUnits(unittest.TestCase):
         N * bps/1e4 dollars. So cost in R = bps/1e4 / stop_pct — with no factor
         of two, because `bps` is already the whole round trip.
         """
-        from rhengine.backtest import _cost_r
-        from rhengine.costs import cost_in_r
+        from atlengine.backtest import _cost_r
+        from atlengine.costs import cost_in_r
         for entry, stop, bps in ((100.0, 96.0, 30.0), (50.0, 47.5, 10.0),
                                  (12.0, 11.4, 29.1), (250.0, 240.0, 5.0)):
             stop_pct = (entry - stop) / entry
@@ -282,8 +282,8 @@ class TestCostUnits(unittest.TestCase):
 
     def test_engine_and_library_agree(self):
         """backtest._cost_r and costs.cost_in_r must never drift apart."""
-        from rhengine.backtest import _cost_r
-        from rhengine.costs import cost_in_r
+        from atlengine.backtest import _cost_r
+        from atlengine.costs import cost_in_r
         for entry, stop in ((100.0, 96.0), (7.5, 7.1), (300.0, 287.0)):
             for bps in (0.0, 5.0, 29.1, 30.0, 60.0):
                 self.assertAlmostEqual(_cost_r(entry, stop, bps),
@@ -296,7 +296,7 @@ class TestCostUnits(unittest.TestCase):
         figure while cost_in_r consumed a round-trip one, so feeding one into
         the other left half the edge on the table.
         """
-        from rhengine.costs import breakeven_cost_bps, cost_in_r
+        from atlengine.costs import breakeven_cost_bps, cost_in_r
         entry, stop = 100.0, 95.0          # 5% stop
         trades = [{"entry": entry, "stop": stop, "r_multiple": r}
                   for r in (1.5, -1.0, 0.4, -1.0, 0.9, 2.0, -1.0)]
@@ -312,13 +312,13 @@ class TestCostUnits(unittest.TestCase):
         cost_in_r = bps/1e4/0.05 = 0.10  ->  bps = 50. If this ever reads 25,
         the per-side convention has crept back in.
         """
-        from rhengine.costs import breakeven_cost_bps
+        from atlengine.costs import breakeven_cost_bps
         trades = [{"entry": 100.0, "stop": 95.0, "r_multiple": 0.10}] * 200
         self.assertAlmostEqual(breakeven_cost_bps(trades), 50.0, places=6)
 
     def test_no_edge_returns_none(self):
         """None means 'no edge to erode' — and ONLY that."""
-        from rhengine.costs import breakeven_cost_bps
+        from atlengine.costs import breakeven_cost_bps
         self.assertIsNone(breakeven_cost_bps(
             [{"entry": 100.0, "stop": 95.0, "r_multiple": -0.2}] * 10))
 
@@ -329,7 +329,7 @@ class TestCostUnits(unittest.TestCase):
         function they used to return None for every sleeve, which reads as
         'no edge' — including for macd at a +0.14 gross mean R.
         """
-        from rhengine.costs import breakeven_cost_bps
+        from atlengine.costs import breakeven_cost_bps
         with self.assertRaises(ValueError):
             breakeven_cost_bps([{"strategy": "macd", "r_multiple": 0.14}] * 50)
         with self.assertRaises(ValueError):
@@ -343,9 +343,9 @@ class TestCostUnits(unittest.TestCase):
         mc_refined/ablate_vbt double-charged a different way (a round-trip rate
         applied per order). Any new cost path belongs in this test.
         """
-        from rhengine.backtest import _cost_r
-        from rhengine.costs import cost_in_r
-        from rhengine.sanity import _extra_cost_r
+        from atlengine.backtest import _cost_r
+        from atlengine.costs import cost_in_r
+        from atlengine.sanity import _extra_cost_r
         for entry, stop, bps in ((100.0, 96.0, 30.0), (20.0, 19.0, 29.1),
                                  (400.0, 380.0, 12.5)):
             ref = _cost_r(entry, stop, bps)
@@ -362,7 +362,7 @@ class TestCostUnits(unittest.TestCase):
         would be slow and data-dependent.
         """
         import inspect
-        from rhengine import ablate_vbt, mc_refined
+        from atlengine import ablate_vbt, mc_refined
         for mod in (mc_refined, ablate_vbt):
             src = inspect.getsource(mod)
             self.assertIn("fees=cost_bps / 2.0 / 1e4", src,
@@ -389,13 +389,13 @@ class TestAppPath(unittest.TestCase):
 
     def test_resolves_repo_file_from_subdir(self):
         import os
-        from rhengine._paths import app_path, _REPO_ROOT
+        from atlengine._paths import app_path, _REPO_ROOT
         # a file that exists at the repo root resolves from a nested cwd
         target = "pyproject.toml"
         if not os.path.exists(os.path.join(_REPO_ROOT, target)):
             self.skipTest("pyproject.toml not at repo root")
         old = os.getcwd()
-        sub = os.path.join(_REPO_ROOT, "rhengine")
+        sub = os.path.join(_REPO_ROOT, "atlengine")
         try:
             os.chdir(sub)
             got = app_path(target)
@@ -407,14 +407,14 @@ class TestAppPath(unittest.TestCase):
 
     def test_missing_file_points_at_cwd(self):
         import os
-        from rhengine._paths import app_path
+        from atlengine._paths import app_path
         got = app_path("definitely_not_a_real_file_xyz.json")
         self.assertEqual(os.path.dirname(got), os.getcwd())
 
 
 class TestRegimeSplit(unittest.TestCase):
     def test_buckets_partition_trades(self):
-        from rhengine.crossval import split_by_regime, regime_stability
+        from atlengine.crossval import split_by_regime, regime_stability
         trades = [
             {"regime": "uptrend", "vix_regime": "calm", "r_multiple": 1.0},
             {"regime": "uptrend", "vix_regime": "calm", "r_multiple": -1.0},
@@ -470,7 +470,7 @@ class TestCapitalRateCheck(unittest.TestCase):
         notional = risk/stop_pct, so P&L/notional = R*stop_pct. If this drifts,
         the check is measuring something that is not a return on capital.
         """
-        from rhengine.sanity import check_capital_rate
+        from atlengine.sanity import check_capital_rate
         r, stop_pct, held = 0.25, 0.05, 10
         _, _, value, _ = check_capital_rate(self._trades(r, stop_pct, held))
         self.assertAlmostEqual(float(value.split()[0]),
@@ -478,7 +478,7 @@ class TestCapitalRateCheck(unittest.TestCase):
 
     def test_grades_against_passive_drift(self):
         """PASS above passive, WARN positive-but-below, FAIL at a loss."""
-        from rhengine.sanity import PASSIVE_BP_PER_DAY, check_capital_rate
+        from atlengine.sanity import PASSIVE_BP_PER_DAY, check_capital_rate
         # 0.25R on a 5% stop over 10 sessions = 12.5 bp/day, well above passive
         self.assertEqual(check_capital_rate(self._trades(0.25, 0.05, 10))[1],
                          "PASS")
@@ -493,7 +493,7 @@ class TestCapitalRateCheck(unittest.TestCase):
         """The whole point: a big mean R with a tight stop and a long hold is
         NOT a good rate. +0.50R sounds excellent; on a 1% stop held 250
         sessions it earns 0.2 bp/day, a twentieth of passive drift."""
-        from rhengine.sanity import _t_stat, check_capital_rate
+        from atlengine.sanity import _t_stat, check_capital_rate
         # jittered so the R series has variance and t_stat is meaningful —
         # a constant series has zero variance and t_stat returns 0 by design
         trades = self._trades(0.50, 0.01, 250)
@@ -505,14 +505,14 @@ class TestCapitalRateCheck(unittest.TestCase):
 
     def test_skips_without_holding_length(self):
         """R-space-only CSVs must SKIP, never silently score as zero."""
-        from rhengine.sanity import check_capital_rate
+        from atlengine.sanity import check_capital_rate
         trades = [{"r_multiple": 0.2, "entry": 100.0, "stop": 95.0}
                   for _ in range(200)]
         self.assertEqual(check_capital_rate(trades)[1], "SKIP")
 
     def test_wired_into_the_battery(self):
         """A check that is not in CHECKS gates nothing."""
-        from rhengine.sanity import CHECKS, check_capital_rate, run_battery
+        from atlengine.sanity import CHECKS, check_capital_rate, run_battery
         self.assertIn(check_capital_rate, CHECKS)
         names = [row[0] for row in run_battery(self._trades(0.25, 0.05, 10))]
         self.assertIn("capital_rate", names)

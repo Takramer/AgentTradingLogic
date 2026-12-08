@@ -8,7 +8,7 @@ records what each is, what cluster it belongs to, and — the part that matters 
 
 `docs/CLAUDE-RESEARCH-RULES.md` and CLAUDE.md rule 4: evidence comes from the
 published record (`research_data/external/`, Ken French, OSAP/JKP) or from
-`rhengine/alpha/book.py`. **A video is not evidence.** It can supply a
+`atlengine/alpha/book.py`. **A video is not evidence.** It can supply a
 *hypothesis*, a *method*, or a *warning*. It cannot supply a result, and no
 number stated in one may be repeated here as a finding.
 
@@ -30,7 +30,7 @@ It is a statement about which column a claim may be written in.
 | 6 | DeltaTrend Trading | Why the Same Setup Wins and Loses: **Contextualizing Features** \| The Quant Process Ep. 4 |
 
 **#2 (permutation tests) — already built here, and that is the point.**
-`rhengine/nulltest.py` runs random-entry permutation: it borrows each real
+`atlengine/nulltest.py` runs random-entry permutation: it borrows each real
 trade's stop/target geometry, re-rolls the entry, and asks whether the real
 entry beats luck. An outside practitioner arriving at the same tool
 independently is meaningful corroboration that the tool is the right one.
@@ -194,7 +194,7 @@ autostrat doc).
 
 ### What the repo already knows about options, which is a lot
 
-`rhengine/market_data_options.py` is a deliberately measurement-only VRP kit,
+`atlengine/market_data_options.py` is a deliberately measurement-only VRP kit,
 and it already establishes the two facts that govern this whole cluster:
 
 1. **The mechanism.** `docs/AGENT-SPEC-VERDICT.md` rejected every alpha claim in
@@ -232,7 +232,7 @@ What survives from the original spike:
 
 ### The cost model — BUILT 2026-07-31, and the naive conclusion was wrong
 
-`rhengine/options_costs.py` + `tests/test_options_costs.py` (217 tests passing).
+`atlengine/options_costs.py` + `tests/test_options_costs.py` (217 tests passing).
 Measured on SPY at 746.81. **One cost number is not enough — three units, and
 they disagree in direction:**
 
@@ -280,7 +280,7 @@ weekend rule.
 ## What was implemented from this intake
 
 **One thing, and it comes from cluster A's theme rather than any single video:**
-a `capital_rate` check wired into `rhengine/sanity.py` (now eleven checks, +5
+a `capital_rate` check wired into `atlengine/sanity.py` (now eleven checks, +5
 unit tests, 206 passing). It operationalises the round-9 finding — R-multiples
 are not returns — as a gate rather than a note:
 

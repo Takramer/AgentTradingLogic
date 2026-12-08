@@ -29,8 +29,8 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rhengine import costs as C
-from rhengine.alpha.book import run_book
+from atlengine import costs as C
+from atlengine.alpha.book import run_book
 
 
 class TestTierBoundaries(unittest.TestCase):

@@ -195,7 +195,7 @@ py scripts/autostrat_lab.py --strategy macd --lo 2015-01-01 --ticker-offset 120 
        --max-tickers 300 --exits "stop=1.5,target=8.0,hold=60" \
        --regime downtrend,choppy --null 140 --null-cost 30
 py scripts/autostrat_sweep.py --max-tickers 300 --ticker-offset 120
-py -m rhengine.sanity --trades-csv tests/results/candidate_macd_nouptrend.csv
+py -m atlengine.sanity --trades-csv tests/results/candidate_macd_nouptrend.csv
 py -m unittest discover tests
 ```
 
@@ -523,7 +523,7 @@ strategy.
 - **IEX Cloud sandbox data** — deliberately randomised. Numbers printed in the
   tutorial are not real prices.
 - **Current S&P 500 membership from a static CSV** — survivorship bias, the
-  exact hazard `rhengine/alpha/panel.py` exists to eliminate.
+  exact hazard `atlengine/alpha/panel.py` exists to eliminate.
 - No transaction costs, so nothing is comparable to the 30 bps standard.
 
 It is a well-made lesson in `requests`, batched API calls and pandas. That is
@@ -534,7 +534,7 @@ all it claims to be, and it should not be graded as more.
 Every strategy in it is **cross-sectional rank → equal weight → hold**. There
 are no stops, no ATR targets, no trailing exits, no per-trade R-multiples — none
 of the legacy-engine machinery that rounds 1–9 failed to rescue. Its shape is
-the research stack (`rhengine/alpha/`), which is where the only surviving
+the research stack (`atlengine/alpha/`), which is where the only surviving
 strategy in this project lives (RMX-B, alpha t=+2.54).
 
 That is weak but real corroboration of a direction this repo already took, and

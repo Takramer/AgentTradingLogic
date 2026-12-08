@@ -29,7 +29,7 @@
 > R-corpus does **not** automatically win just because it was read directly.
 >
 > **This is a specification, not evidence.** Nothing here has been run through
-> `rhengine/alpha/book.py`. No number in this file is a performance claim, and
+> `atlengine/alpha/book.py`. No number in this file is a performance claim, and
 > none of it may be quoted as one — see
 > [CLAUDE-RESEARCH-RULES.md](CLAUDE-RESEARCH-RULES.md) §1. Where a parameter here
 > has already been implemented *and tested* in this repo, the verdict was usually
@@ -774,7 +774,7 @@ book actually holds. Do not adopt either source construct. See
 The `Research/` briefings carry backtest figures. They are recorded here so the
 spec is complete, and fenced here so they never leak into a result.
 
-**None of these came from `rhengine/alpha/book.py`. None may be quoted as a
+**None of these came from `atlengine/alpha/book.py`. None may be quoted as a
 performance number, cited in a README, or used to justify promoting a default.**
 See [CLAUDE-RESEARCH-RULES.md](CLAUDE-RESEARCH-RULES.md) §1 — this material sits
 *below* the "legacy trade lists" tier, because unlike those it cannot even be
@@ -828,8 +828,8 @@ has already tested and shelved.*
 
 | Module | Where it lives | Standing |
 |---|---|---|
-| 1 — stage classification | `stageFilter` in `rhengine/indicators.py` | **Implemented, default OFF.** Slope proxy `mean(closes[-150:]) > mean(closes[-160:-10])` (a house answer to `GAP-1.4`). residualmomentum OOS +0.026 vs +0.044 baseline; bollinger pooled OOS −0.057R. **Was "underpowered, not disproven"; that reading is withdrawn 2026-07-30.** Zakamulin ran the nearest testable relative (MA market timing) over 155 years with rolling and expanding OOS windows and found no significant outperformance in the second half — and showed the best-known positive result in that literature was look-ahead bias. Stop attributing the null to sample size. **Do not retest on longer history** |
-| 2 — RRG / rotation | `rrgMode` in `rhengine/indicators.py` | **Implemented as a proxy, default OFF.** `RS-Ratio = 100 * RS / SMA(RS,60)` on daily bars — a substitute for the unavailable JdK formula (`GAP-2.1`). OOS +0.031 vs +0.044 baseline. A weekly, z-scored variant is untested |
+| 1 — stage classification | `stageFilter` in `atlengine/indicators.py` | **Implemented, default OFF.** Slope proxy `mean(closes[-150:]) > mean(closes[-160:-10])` (a house answer to `GAP-1.4`). residualmomentum OOS +0.026 vs +0.044 baseline; bollinger pooled OOS −0.057R. **Was "underpowered, not disproven"; that reading is withdrawn 2026-07-30.** Zakamulin ran the nearest testable relative (MA market timing) over 155 years with rolling and expanding OOS windows and found no significant outperformance in the second half — and showed the best-known positive result in that literature was look-ahead bias. Stop attributing the null to sample size. **Do not retest on longer history** |
+| 2 — RRG / rotation | `rrgMode` in `atlengine/indicators.py` | **Implemented as a proxy, default OFF.** `RS-Ratio = 100 * RS / SMA(RS,60)` on daily bars — a substitute for the unavailable JdK formula (`GAP-2.1`). OOS +0.031 vs +0.044 baseline. A weekly, z-scored variant is untested |
 | 2 — dual momentum | not built | Sector-ETF dual momentum has no implementation here. The research stack's own timing work (`alpha/timing.py`, RMX-D) is a **rejected** 10-month trend gate — see `docs/RMX-RESULTS.md` |
 | 3 — TTM squeeze | `squeezeBars` + `calc_keltner_squeeze()` | **Implemented, default OFF.** Never won a training fold; squeeze events are rare in 400d |
 | 3 — breakout volume | `volMult` (spec max 3.0) | **Implemented.** Walk-forward flip-flopped 3.0 → 1.1 across folds; pooled OOS PF 1.00. No stable value |
@@ -839,13 +839,13 @@ has already tested and shelved.*
 | 3 — Fair Value Gap | **not built** | R1's preferred validation layer, and the one piece of genuinely new machinery in the `Research/` corpus. Needs a 3-candle gap detector; nothing here does it |
 | 3 — ATR High/Low bands | not built | Blocked on `GAP-3.11` — the sources never say how the bands are constructed |
 | 3 — Fibonacci 38.2% | not built | Blocked on `GAP-3.13` — no swing-identification rule |
-| 4 — 1% risk rule | `--risk-pct` in `rhengine/portfolio.py` | **Already supported.** Set it to 1, not 2, to match `CONFLICT-10`'s A-side |
-| 4 — ATR sizing + heat | `rhengine/portfolio.py`, `--max-heat-pct 10` | **Implemented and kept on.** This is a risk control, not an edge claim — it stays regardless of backtest outcome. Current defaults (1.5 stop / 3.0 chandelier) sit inside the source range |
+| 4 — 1% risk rule | `--risk-pct` in `atlengine/portfolio.py` | **Already supported.** Set it to 1, not 2, to match `CONFLICT-10`'s A-side |
+| 4 — ATR sizing + heat | `atlengine/portfolio.py`, `--max-heat-pct 10` | **Implemented and kept on.** This is a risk control, not an edge claim — it stays regardless of backtest outcome. Current defaults (1.5 stop / 3.0 chandelier) sit inside the source range |
 | 4 — Kelly | not built | Fractional Kelly has no implementation |
-| 5 — exits | `rhengine/indicators.py` exits, `config.json` | Stops/trails implemented; stage-based exits ride on `stageFilter` |
-| 6 — options overlay | **not built** | The only module with a documented mechanism (the volatility risk premium), and the work is a **measurement, not a strategy**. **IV cannot be fetched from this broker at all** (spiked 2026-07-30: `get_option_quotes` returns `implied_volatility: null` and null greeks; `get_option_historicals` is OHLC only), so it is **derived** instead — `rhengine/market_data_options.py` inverts Black-Scholes for IV and computes realised vol and VRP, 17 tests. Option price history *is* retroactive, including for expired contracts; the only perishable asset is the ability to enumerate old contracts, so the standing job is a contract-UUID registry, not an IV snapshot (**not built**). Order: provider → measure VRP on RMX-B's ~96 holdings net of the options spread → only then model upside truncation against RMX-B's +1.78%/yr alpha (BXM's last decade, ~⅓ of the S&P, is the prior to beat). Do **not** build an IV-Rank gate; see the `CONFLICT-9` resolution above and [AGENT-SPEC-VERDICT.md](AGENT-SPEC-VERDICT.md) §5. Build order in [notebooklm-findings.md](notebooklm-findings.md) §3.4 |
-| 7 — execution / liquidity | `rhengine/execution.py`, `config.json` `execution.spread_gate_pct` / `min_dollar_volume` / `exclude_etfs` | **Spread gate implemented 2026-07-30** at the spec default 1.0%, plus the block-routing gates. LIVE PATH ONLY — daily bars carry no bid/ask, so no recorded backtest changes. Measured: it rejects **8.3–8.9% of the book by trade count** across both quote captures, concentrated in the least-liquid ADV decile (14/29 names both days) and inert above ~$6M/day — so `min_dollar_volume` = $500k does **not** imply a sub-1% spread. `order_type()` returns limit always (`GAP-7.1` unfilled, so the market-order exemption cannot be evaluated). Reproduce: `py scripts/rh_spreads.py gate` |
-| 8 — validation | `rhengine/optimize.py`, `montecarlo.py`, `alpha/validation.py`, `alpha/stats.py` | Implemented and **stricter than this spec** — see the conflicts below |
+| 5 — exits | `atlengine/indicators.py` exits, `config.json` | Stops/trails implemented; stage-based exits ride on `stageFilter` |
+| 6 — options overlay | **not built** | The only module with a documented mechanism (the volatility risk premium), and the work is a **measurement, not a strategy**. **IV cannot be fetched from this broker at all** (spiked 2026-07-30: `get_option_quotes` returns `implied_volatility: null` and null greeks; `get_option_historicals` is OHLC only), so it is **derived** instead — `atlengine/market_data_options.py` inverts Black-Scholes for IV and computes realised vol and VRP, 17 tests. Option price history *is* retroactive, including for expired contracts; the only perishable asset is the ability to enumerate old contracts, so the standing job is a contract-UUID registry, not an IV snapshot (**not built**). Order: provider → measure VRP on RMX-B's ~96 holdings net of the options spread → only then model upside truncation against RMX-B's +1.78%/yr alpha (BXM's last decade, ~⅓ of the S&P, is the prior to beat). Do **not** build an IV-Rank gate; see the `CONFLICT-9` resolution above and [AGENT-SPEC-VERDICT.md](AGENT-SPEC-VERDICT.md) §5. Build order in [notebooklm-findings.md](notebooklm-findings.md) §3.4 |
+| 7 — execution / liquidity | `atlengine/execution.py`, `config.json` `execution.spread_gate_pct` / `min_dollar_volume` / `exclude_etfs` | **Spread gate implemented 2026-07-30** at the spec default 1.0%, plus the block-routing gates. LIVE PATH ONLY — daily bars carry no bid/ask, so no recorded backtest changes. Measured: it rejects **8.3–8.9% of the book by trade count** across both quote captures, concentrated in the least-liquid ADV decile (14/29 names both days) and inert above ~$6M/day — so `min_dollar_volume` = $500k does **not** imply a sub-1% spread. `order_type()` returns limit always (`GAP-7.1` unfilled, so the market-order exemption cannot be evaluated). Reproduce: `py scripts/rh_spreads.py gate` |
+| 8 — validation | `atlengine/optimize.py`, `montecarlo.py`, `alpha/validation.py`, `alpha/stats.py` | Implemented and **stricter than this spec** — see the conflicts below |
 
 ### Where this repo's rules override the spec
 
@@ -871,7 +871,7 @@ evidence and the spec does not, and **the repo governs**:
 6. **Long-only screening.** Any sleeve candidate is screened `--long-only`.
    Long-short records overstate this book by 2–20×.
 7. **Sizing units.** R-multiples are not returns. Any performance figure comes
-   from `rhengine/alpha/book.py` and nowhere else.
+   from `atlengine/alpha/book.py` and nowhere else.
 8. **Backtest figures in the sources.** The `Research/` briefings report GLD and
    SPY breakout returns. Those are quarantined in
    [UNVERIFIED PERFORMANCE CLAIMS](#unverified-performance-claims--do-not-quote)
@@ -882,9 +882,9 @@ evidence and the spec does not, and **the repo governs**:
 1. Every rule lands as a **threshold-gated leg or filter, default OFF**.
    Engine output at spec defaults must stay bit-identical — `fixtures/` golden
    vectors are the guard.
-2. Register every tunable in `rhengine/strategies.json`
+2. Register every tunable in `atlengine/strategies.json`
    (`default` / `min` / `max` / `step`).
-3. Never touch the scoring math in `rhengine/indicators.py` without being asked.
+3. Never touch the scoring math in `atlengine/indicators.py` without being asked.
 4. Promotion bar: beat baseline on the **pooled out-of-sample** line with a
    stable per-fold winner. In-sample wins with OOS losses stay off.
 5. Volume legs need consolidated volume — Yahoo or Massive/SIP. Alpaca IEX

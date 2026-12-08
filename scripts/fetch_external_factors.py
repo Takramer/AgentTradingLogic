@@ -365,7 +365,7 @@ def fetch_french(force: bool = False) -> list[dict]:
     _write_manifest(folder, recs, "Ken French data library",
                     "Monthly research factors, momentum, short- and long-term "
                     "reversal, and the 25 OP x INV portfolios. The daily file "
-                    "used by rhengine.alpha.panel is fetched separately.")
+                    "used by atlengine.alpha.panel is fetched separately.")
     return recs
 
 

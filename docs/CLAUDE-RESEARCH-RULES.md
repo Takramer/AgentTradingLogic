@@ -19,7 +19,7 @@ cost a result. Authority: `docs/AUDIT-2026-07-24.md`, `docs/RMX-PREREGISTRATION.
    500. Good for *implementation checks*: turnover, cost drag, name counts,
    correlations, "does the code do what the spec says." **Never for
    significance.**
-4. **Legacy `rhengine/` trade lists** — diagnostic only. Every headline from this
+4. **Legacy `atlengine/` trade lists** — diagnostic only. Every headline from this
    path was withdrawn by the audit.
 
 **Every claim that survived came from an external record; every one that died
@@ -74,7 +74,7 @@ long-short published records overstates by 2–20×:
 
 That error is load-bearing: it is how the `EBM` sleeve got selected, built with
 seven unit tests, and shipped before being caught. Use
-`py -m rhengine.alpha.external --long-only`, never `--blend`.
+`py -m atlengine.alpha.external --long-only`, never `--blend`.
 
 Same class of error, mechanical version: the reversal sleeve was first built as
 a **5-day formation on a weekly calendar** while screened against OSAP's
@@ -101,7 +101,7 @@ book cannot collect it.
 ## 6. Costs
 
 - `config.json` → `costs.round_trip_bps = 30`, resolved through
-  `rhengine/costs.py`. Every CLI declares `--cost-bps default=None` and routes
+  `atlengine/costs.py`. Every CLI declares `--cost-bps default=None` and routes
   through `resolve_cost_bps`, so exactly one place decides what "unspecified
   cost" means.
 - **Everything is ROUND TRIP** — in and out, total. If you need a per-side
@@ -229,7 +229,7 @@ A number is defined by three things: the **window**, the **cost**, and the
 
 ## 7. In-sample ablation may confirm, never select
 
-`py -m rhengine.alpha.blend --ablate` exists to check *construction* choices —
+`py -m atlengine.alpha.blend --ablate` exists to check *construction* choices —
 turnover, cost, whether a leg double-counts another — against an already-spent
 window. A sleeve is added or dropped on its **published record first**; the
 ablation may only agree.

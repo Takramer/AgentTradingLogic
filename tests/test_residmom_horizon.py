@@ -20,7 +20,7 @@ FC-8  the horizon was hardcoded to 36/12/1 TRADING DAYS while the docstring
 import math
 import unittest
 
-from rhengine.indicators import score_residual_momentum
+from atlengine.indicators import score_residual_momentum
 
 
 def _series(n, drift, start=100.0, t0=1_600_000_000_000, step=86_400_000):

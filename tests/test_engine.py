@@ -6,7 +6,7 @@ import json
 import os
 import unittest
 
-from rhengine.indicators import (
+from atlengine.indicators import (
     score_ticker, classify_spy_regime, estimate_vix_regime, spec_defaults,
 )
 
@@ -35,7 +35,7 @@ class TestGoldenVectors(unittest.TestCase):
                                  f"{name}/{strat}")
 
     def test_spec_loads(self):
-        from rhengine.indicators import load_spec
+        from atlengine.indicators import load_spec
         spec = load_spec()
         self.assertEqual(set(spec["strategies"]), set(STRATEGIES))
         for strat in STRATEGIES:

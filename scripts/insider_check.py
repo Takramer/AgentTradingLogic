@@ -27,8 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts")]
 import lrs_check as L                                   # noqa: E402
 from fetch_form345 import EVENTS, OUT                   # noqa: E402
-from rhengine.alpha.stats import alpha_beta             # noqa: E402
-from rhengine.data_local import fetch_yahoo             # noqa: E402
+from atlengine.alpha.stats import alpha_beta             # noqa: E402
+from atlengine.data_local import fetch_yahoo             # noqa: E402
 
 MIN_VALUE, HOLD, MIN_PRICE, MIN_DVOL, COST_SIDE = 25_000, 21, 5.0, 1e6, 0.0015
 LO, HI = "2006-01-01", "2026-09-30"

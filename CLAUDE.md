@@ -5,7 +5,7 @@ same code path:
 
 | | legacy engine | research stack |
 |---|---|---|
-| code | `rhengine/*.py` | `rhengine/alpha/*.py` |
+| code | `atlengine/*.py` | `atlengine/alpha/*.py` |
 | unit | per-trade R-multiples | daily mark-to-market equity |
 | universe | live/whole-market scan | point-in-time S&P 500 |
 | status | shipped to two apps, **numbers not re-established after the 2026-07-24 audit** | the only place performance claims may come from |
@@ -44,21 +44,21 @@ The engine is shared by **RobinhoodAgent** (autonomous Python) and **Nydex**
 - Fresh machine: `.venv/bin/python scripts/fetch_external_factors.py --only french aqr` writes the French CSVs the `ff_*.py` scripts and `alpha/panel.py` read. The PIT panel (`_panel_cache.pkl`, `sec/`, `yahoo_long/`) is NOT on this Mac; `fetch_history.py` + `fetch_sec_fundamentals.py` rebuild it (~1 h).
 - `tzdata` is required and installed. Stooq is blocked; Yahoo works.
 - Tests: `.venv/bin/python -m unittest discover tests` (422 passing, 6 skipped, 2026-11-12).
-- After editing `rhengine/`, **Restart Kernel** in a notebook — Run All keeps the old module.
+- After editing `atlengine/`, **Restart Kernel** in a notebook — Run All keeps the old module.
 
 ## Hard rules
 
-1. **Do not touch `rhengine/indicators.py`** unless explicitly asked. `fixtures/`
+1. **Do not touch `atlengine/indicators.py`** unless explicitly asked. `fixtures/`
    golden vectors guard cross-runtime drift against the Nydex JS port. Refinements
-   go in `config.json` (legMask, exits, universe) and `rhengine/strategies.json`
+   go in `config.json` (legMask, exits, universe) and `atlengine/strategies.json`
    (threshold default/min/max/step) — never in the scoring math.
 2. **Never quote a performance number that did not come out of
-   `rhengine/alpha/book.py`.** R-sums are not returns. **Quote a Sharpe only
+   `atlengine/alpha/book.py`.** R-sums are not returns. **Quote a Sharpe only
    with its 95% CI** (`Perf.sharpe_ci_lo/hi`, added 2026-08-17) — on this
    8-year panel that interval is ~±0.5, and RMX-B / RMX-C / SPY are not
    distinguishable within it.
 3. **Costs resolve from `config.json` → `costs.round_trip_bps` (30 bps)** via
-   `rhengine/costs.py`. That is the single source of truth; `--cost-bps` overrides.
+   `atlengine/costs.py`. That is the single source of truth; `--cost-bps` overrides.
    Do not lower it without executed-fill evidence.
 4. **Both local holdouts are spent** (2019–2026 on RMX-D and RMX-Q). No new
    claim may rest on them. Evidence comes from the published record
@@ -93,18 +93,18 @@ The engine is shared by **RobinhoodAgent** (autonomous Python) and **Nydex**
 7. Log any W2/W3 holdout look in [docs/HOLDOUT.md](docs/HOLDOUT.md) **before**
    executing it, with the config hash.
 8. **Log every trial before you run it**, holdout or not:
-   `py -m rhengine.trials log --family <f> --label "<what you are trying>"
+   `py -m atlengine.trials log --family <f> --label "<what you are trying>"
    --source <doc>`. The ledger (`research_data/trials.jsonl`, 54 trials
    backfilled 2026-08-14) is what makes `alpha/stats.deflated_sharpe`'s `trials=`
    argument a measurement instead of a guess. Log attempts, not conclusions — a
    trial logged only when it wins is worse than no ledger. Then **quote the
    family-wise p beside any t-stat you report**:
-   `py -m rhengine.trials report --family <f> --t <t>`. A result that reads
+   `py -m atlengine.trials report --family <f> --t <t>`. A result that reads
    DOES NOT CLEAR is the maximum of N draws, not a finding.
 
 ## The shipped strategy, in one block
 
-**RMX-B** (`rhengine/alpha/rmxb.py`) — 50/50 cap-weighted blend, ~96 names,
+**RMX-B** (`atlengine/alpha/rmxb.py`) — 50/50 cap-weighted blend, ~96 names,
 ~190%/yr one-way turnover:
 
 - **quality leg** — top OP/BE quintile of the PIT S&P 500, re-formed each June, held 12 months
@@ -135,42 +135,42 @@ without). Pass a bare `--vol-scale` to turn it off.
 
 ```bash
 # research stack
-py -m rhengine.alpha.panel                       # PIT coverage + universe check
-py -m rhengine.alpha.rmxb --lo 2010-07-01 --hi 2018-12-31
-py -m rhengine.alpha.rmxb --holdings             # today's book
+py -m atlengine.alpha.panel                       # PIT coverage + universe check
+py -m atlengine.alpha.rmxb --lo 2010-07-01 --hi 2018-12-31
+py -m atlengine.alpha.rmxb --holdings             # today's book
 
 # the live handoff — target weights + deltas for an executor. Refuses on a
 # stale panel; refuses to mark a book executable unless status == autonomous.
-py -m rhengine.alpha.live --book rmxb --out book.json
-py -m rhengine.alpha.live --book rmxb --positions positions.json --out book.json
-py -m rhengine.alpha.blend --ablate              # leave-one-out (confirm only, never select)
-py -m rhengine.alpha.external --decay            # is this signal dead in my era?
-py -m rhengine.alpha.external --long-only X --vs GP Mom12m AssetGrowth ShareIss5Y
+py -m atlengine.alpha.live --book rmxb --out book.json
+py -m atlengine.alpha.live --book rmxb --positions positions.json --out book.json
+py -m atlengine.alpha.blend --ablate              # leave-one-out (confirm only, never select)
+py -m atlengine.alpha.external --decay            # is this signal dead in my era?
+py -m atlengine.alpha.external --long-only X --vs GP Mom12m AssetGrowth ShareIss5Y
 
 # the trial ledger — pay for the search before you report the t-stat
-py -m rhengine.trials report                      # counts + required t per family
-py -m rhengine.trials report --family rmx --t 2.54 # judge one result
-py -m rhengine.trials expected-max 143000          # what luck alone scores
-py -m rhengine.trials expected-max 143000 --rho 0.9 # ...if the variants correlate
-py -m rhengine.trials log --family sleeves --label "..." --source docs/RMX-C.md
+py -m atlengine.trials report                      # counts + required t per family
+py -m atlengine.trials report --family rmx --t 2.54 # judge one result
+py -m atlengine.trials expected-max 143000          # what luck alone scores
+py -m atlengine.trials expected-max 143000 --rho 0.9 # ...if the variants correlate
+py -m atlengine.trials log --family sleeves --label "..." --source docs/RMX-C.md
 
 # legacy engine (always with resolved costs; cap the universe while iterating)
-py -m rhengine.backtest --lookback-days 400 --csv backtest_trades.csv
-py -m rhengine.sanity --trades-csv backtest_trades.csv --strict
-py -m rhengine.ic --strategy residualmomentum --max-tickers 300
-py -m rhengine.nulltest --strategy macd            # does the ENTRY beat luck?
-py -m rhengine.barperm  --strategy macd --paths 200 # does the SYSTEM beat shuffled bars?
+py -m atlengine.backtest --lookback-days 400 --csv backtest_trades.csv
+py -m atlengine.sanity --trades-csv backtest_trades.csv --strict
+py -m atlengine.ic --strategy residualmomentum --max-tickers 300
+py -m atlengine.nulltest --strategy macd            # does the ENTRY beat luck?
+py -m atlengine.barperm  --strategy macd --paths 200 # does the SYSTEM beat shuffled bars?
 
 # options — measurement only, no strategy. Run the capture DAILY, mid-session.
 # --iv adds the 0.10/0.15/0.30 delta strikes; without it only the ATM ladder.
-py -m rhengine.options_registry plan --symbol SPY --spot <spot> --iv <atm iv>
-py -m rhengine.options_registry ingest capture.json   # idempotent
-py -m rhengine.options_registry status
-py -m rhengine.options_costs                          # spread/premium, spread/delta, theta
-py -m rhengine.options_spec                           # source corpus + provenance
-py -m rhengine.options_spec --capital 2000            # what the account can hold
+py -m atlengine.options_registry plan --symbol SPY --spot <spot> --iv <atm iv>
+py -m atlengine.options_registry ingest capture.json   # idempotent
+py -m atlengine.options_registry status
+py -m atlengine.options_costs                          # spread/premium, spread/delta, theta
+py -m atlengine.options_spec                           # source corpus + provenance
+py -m atlengine.options_spec --capital 2000            # what the account can hold
 py scripts/fetch_cboe_benchmarks.py                   # ^BXM ^PUT ^SP500TR ^GSPC
-py -m rhengine.alpha.buywrite                         # does selling premium pay?
+py -m atlengine.alpha.buywrite                         # does selling premium pay?
 ```
 
 ## Skills

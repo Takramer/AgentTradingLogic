@@ -25,7 +25,7 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from rhengine.alpha.stats import alpha_beta  # noqa: E402
+from atlengine.alpha.stats import alpha_beta  # noqa: E402
 
 SPREAD, SWITCH_BPS, SMA = 0.005, 10.0, 200
 ER = {1: 0.0003, 2: 0.009}

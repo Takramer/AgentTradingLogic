@@ -2,7 +2,7 @@
 
 A separate project inside AgentTradingLogic: backtesting **day-trading** rules on
 one-minute futures bars, MES first. It is not the swing-trading research in
-`rhengine/`, and the parent CLAUDE.md's research content does not apply here.
+`atlengine/`, and the parent CLAUDE.md's research content does not apply here.
 
 **No day-trading rule has cleared.** T10, the noise-area rule with a VWAP
 trailing stop, was the last candidate; it lost $617 on the one holdout look
@@ -30,8 +30,8 @@ checks in [docs/GUIDE.md](docs/GUIDE.md).
 | `notebooks/lab.ipynb` | the lab |
 | `tests/` | `python -m unittest discover -s intraday/tests -t .` |
 
-The only imports from `rhengine` are statistics helpers (`rhengine.trials`
-maths, `rhengine.alpha.stats`). A test enforces that, and that the ledger is
+The only imports from `atlengine` are statistics helpers (`atlengine.trials`
+maths, `atlengine.alpha.stats`). A test enforces that, and that the ledger is
 `intraday/data/trials.jsonl`, never `research_data/trials.jsonl`.
 
 ## Rules

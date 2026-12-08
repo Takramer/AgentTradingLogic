@@ -1,8 +1,8 @@
 # Go-live runbook — RobinhoodAgent target books
 
 **Written 2026-08-01** for a first live session on **Monday 2026-08-03**.
-Code: `rhengine/alpha/live.py`, 23 tests in `tests/test_live.py`.
-Spec: `rhengine/strategies.json` → `books`.
+Code: `atlengine/alpha/live.py`, 23 tests in `tests/test_live.py`.
+Spec: `atlengine/strategies.json` → `books`.
 
 ---
 
@@ -61,19 +61,19 @@ Run in this order. Any step that refuses, stop — do not work around it.
 # 1. refresh the panel. The book is formed from a CACHE and the cache does not
 #    know what day it is. --force IS REQUIRED — see the warning below.
 py scripts/fetch_history.py --force   # ~30-45 min, 1,213 tickers
-py -m rhengine.alpha.panel            # coverage + PIT universe check
+py -m atlengine.alpha.panel            # coverage + PIT universe check
 
 # 2. tests. 269 of them. A red suite is a stop, not a warning.
 py -m unittest discover tests
 
 # 2b. the panel cache does NOT notice the refresh on its own
-py -c "from rhengine.alpha.rmx import load_panel; load_panel(refresh=True)"
+py -c "from atlengine.alpha.rmx import load_panel; load_panel(refresh=True)"
 
 # 3. emit the book. REFUSES on a stale panel — see below.
-py -m rhengine.alpha.live --book rmxb --out book.json
+py -m atlengine.alpha.live --book rmxb --out book.json
 
 # 4. with the account's current weights, to get deltas and turnover
-py -m rhengine.alpha.live --book rmxb --positions positions.json --out book.json
+py -m atlengine.alpha.live --book rmxb --positions positions.json --out book.json
 ```
 
 `positions.json` is `{"AAPL": 0.05, "LLY": 0.10, ...}` — fractions of account
@@ -124,8 +124,8 @@ broken" rather than "the tool stopped you for a reason".
 | `REFUSED [...]` | Meaning | Fix |
 |---|---|---|
 | `StaleBook: panel's last bar is …, N days before …` | The cache is stale. A monthly momentum leg served from a two-week-old cache is not a stale opinion, it is the *wrong book* — last month's winners with this month's confidence. | `py scripts/fetch_history.py --force` |
-| `StaleBook: price bars … are newer than the panel cache` | The refresh worked but `load_panel()` is still serving the old pickle | `py -c "from rhengine.alpha.rmx import load_panel; load_panel(refresh=True)"` |
-| `DegenerateBook: weights sum to 0.5…` | A leg produced nothing. **Not** renormalised — that would trade a 100% quality book under the name of a 50/50 blend | `py -m rhengine.alpha.panel` for coverage |
+| `StaleBook: price bars … are newer than the panel cache` | The refresh worked but `load_panel()` is still serving the old pickle | `py -c "from atlengine.alpha.rmx import load_panel; load_panel(refresh=True)"` |
+| `DegenerateBook: weights sum to 0.5…` | A leg produced nothing. **Not** renormalised — that would trade a 100% quality book under the name of a 50/50 blend | `py -m atlengine.alpha.panel` for coverage |
 | `DegenerateBook: only N names` | Same cause, caught by the name floor (20) | as above |
 | `BadPositions: … above 1.0 … FRACTIONS not percentages` | You passed `5.0` meaning 5% | divide by 100 |
 | `BadPositions: … is short` | The account holds a short. These books are long-only | close or exclude the short leg |
