@@ -1,5 +1,32 @@
 # AgentTradingLogic — shared trading engine
 
+## In plain words
+
+Most stock strategies you see online look great because the test was rigged
+by accident: no trading fees, only companies that survived, and the rules
+picked after seeing the results. This project is a Python engine built to
+test strategies without those tricks.
+
+- **What it does:** finds trade signals, decides when to exit, and replays
+  strategies over decades of past prices to see how they would have done.
+- **How it stays honest:** it only uses data that was known on each day,
+  charges real trading costs, tracks a real account balance day by day, and
+  writes down every test before running it so a bad idea can't be quietly
+  dropped.
+- **What it found:** the six older strategies were retired after an audit.
+  Of five new ideas tested, four were thrown out. One survived: a mix of
+  profitable companies and companies whose stock has been rising. Over 63
+  years of public data, after costs, it returned 12.55% a year against the
+  market's 10.90%. It still trails the market about 4 years in 10, and the
+  result falls just short of the strict bar this project set for itself
+  before testing.
+- **Who uses it:** my two trading apps, RobinhoodAgent and Nydex, share this
+  engine so they always agree on the math.
+
+Not financial advice. Past results do not promise future returns.
+
+The rest of this page is the technical detail.
+
 > ### Status, 2026-07-25 — read `docs/RMX-RESULTS.md` before trusting any number below
 >
 > An adversarial audit (`docs/AUDIT-2026-07-24.md`) found the legacy sleeve
