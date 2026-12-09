@@ -380,7 +380,8 @@ def score_vwap(ticker, bars, thresholds):
 
     i, prev = len(bars) - 1, len(bars) - 2
     price   = closes[i]
-    avg_vol = _mean(volumes[max(0, i - 20):i]) or 1
+    vol_base = _mean(volumes[max(0, i - 20):i])   # 0 = no volume baseline (halted/no prints)
+    avg_vol = vol_base or 1
     atr     = calc_atr(bars)
     change  = (price - closes[prev]) / closes[prev] * 100
 
@@ -397,7 +398,8 @@ def score_vwap(ticker, bars, thresholds):
     vol_mult = thresholds.get("volMult", 1.15)
     rsi_low  = thresholds.get("rsiLow",  50)
     rsi_high = thresholds.get("rsiHigh", 70)
-    vol_pass = volumes[i] > avg_vol * vol_mult
+    # No baseline, no spike: with a zero 20-bar average any print would "spike".
+    vol_pass = vol_base > 0 and volumes[i] > avg_vol * vol_mult
     vol_val  = f"+{(volumes[i]/avg_vol - 1)*100:.0f}% vs avg"
 
     e9, e21, e50 = ema9[i], ema21[i], ema50[i]
@@ -449,7 +451,8 @@ def score_bollinger(ticker, bars, thresholds):
 
     i, prev = len(bars) - 1, len(bars) - 2
     price   = closes[i]
-    avg_vol = _mean(volumes[max(0, i - 20):i]) or 1
+    vol_base = _mean(volumes[max(0, i - 20):i])   # 0 = no volume baseline (halted/no prints)
+    avg_vol = vol_base or 1
     atr     = calc_atr(bars)
     change  = (price - closes[prev]) / closes[prev] * 100
 
@@ -468,7 +471,8 @@ def score_bollinger(ticker, bars, thresholds):
     vol_mult = thresholds.get("volMult", 1.1)
     rsi_ob   = thresholds.get("rsiHigh", 65)
     rsi_os   = thresholds.get("rsiLow",  35)
-    vol_pass = volumes[i] > avg_vol * vol_mult
+    # No baseline, no spike: with a zero 20-bar average any print would "spike".
+    vol_pass = vol_base > 0 and volumes[i] > avg_vol * vol_mult
     vol_val  = f"+{(volumes[i]/avg_vol - 1)*100:.0f}% vs avg"
     ri, rp   = rsi[i], rsi[prev]
 
@@ -641,8 +645,9 @@ def score_consolidation(ticker, bars, thresholds):
     range_high  = max(b["high"]   for b in recent)
     range_low   = min(b["low"]    for b in recent)
     range_width = (range_high - range_low) / price
-    avg_vol     = _mean([b["volume"] for b in recent]) or 1
-    vol_pass    = volumes[i] > avg_vol * vol_mult
+    vol_base    = _mean([b["volume"] for b in recent])
+    avg_vol     = vol_base or 1
+    vol_pass    = vol_base > 0 and volumes[i] > avg_vol * vol_mult   # no baseline, no spike
     vol_val     = f"+{(volumes[i]/avg_vol - 1)*100:.0f}% vs avg"
 
     is_tight   = bb_width    < bb_width_thresh
