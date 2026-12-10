@@ -20,7 +20,8 @@ config.json block:
   }
 
 Annotation columns (stable keys on every trade when a gate is enabled):
-  sue           "pass" | "fail" | "na"   (na = no cached earnings for ticker)
+  sue           "pass" | "fail" | "na"   (na = no cached earnings for ticker,
+                                          or the cache predates the drift window)
   sue_pct       surprisePercentage of the in-window report, or ""
   macro_risk_on 1 | 0 | ""               ("" = a series was missing/stale)
 
@@ -61,10 +62,12 @@ class GateBook:
     build one without network or disk."""
 
     def __init__(self, sue_events=None, sue_cfg=None,
-                 macro_series=None, macro_cfg=None):
+                 macro_series=None, macro_cfg=None, sue_asof=None):
         # sue_events: {ticker: [events ascending]} (market_data_av.parse_earnings shape)
+        # sue_asof: {ticker: ms the cache was fetched}; reports after it are unknown
         # macro_series: {series_id: [{"time": ms, "value": float} ascending]}
         self.sue_events = sue_events
+        self.sue_asof = sue_asof or {}
         self.sue_cfg = sue_cfg or {}
         self.macro_series = macro_series
         self.macro_cfg = macro_cfg or {}
@@ -81,6 +84,7 @@ class GateBook:
         sue_cfg = gates.get("av_earnings_sue", {})
         macro_cfg = gates.get("macro_flags", {})
         sue_events = macro_series = None
+        sue_asof = {}
 
         if sue_cfg.get("enabled"):
             source = sue_cfg.get("source", "av")  # "av" (deep history) | "finnhub"
@@ -90,6 +94,8 @@ class GateBook:
                 blob = reader._cache_read(t)
                 if blob:
                     sue_events[t] = blob["events"]
+                    if blob.get("fetched_ts") and not blob.get("no_earnings"):
+                        sue_asof[t] = int(blob["fetched_ts"] * 1000)
             if verbose:
                 print("  Gates: SUE earnings (source={}) cached for {}/{} tickers "
                       "(missing annotate 'na'; backfill: py -m atlengine.gates "
@@ -111,7 +117,8 @@ class GateBook:
         if sue_events is None and macro_series is None:
             return None
         return cls(sue_events=sue_events, sue_cfg=sue_cfg,
-                   macro_series=macro_series, macro_cfg=macro_cfg)
+                   macro_series=macro_series, macro_cfg=macro_cfg,
+                   sue_asof=sue_asof)
 
     # ---------------------------------------------------------- annotation --
 
@@ -119,6 +126,12 @@ class GateBook:
         from .market_data_av import sue_gate
         events = (self.sue_events or {}).get(ticker)
         if not events:
+            return "na", ""
+        # A report qualifies up to driftMin days before the trade. If the cache
+        # was fetched before that, a newer report may exist that it never saw:
+        # unknown, not a miss.
+        asof = self.sue_asof.get(ticker)
+        if asof is not None and asof < time_ms - self.sue_cfg.get("driftMin", 1) * DAY_MS:
             return "na", ""
         g = sue_gate(events, time_ms,
                      drift_min=self.sue_cfg.get("driftMin", 1),

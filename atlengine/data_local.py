@@ -523,8 +523,8 @@ def load_bars_any(cfg, lookback_days=400, verbose=True):
         from .market_data_kalshi import load_bars_kalshi
         return load_bars_kalshi(cfg, lookback_days=lookback_days, verbose=verbose)
     if source == "polymarket":
-        # Watchlist entries are market slugs; volume=0 on these bars, so cut
-        # VOL legs via legMask (see market_data_polymarket module note).
+        # Watchlist entries are market slugs; volume=0 on these bars, so the
+        # loader bypasses volume legs via legMask (bypass_volume_legs).
         from .market_data_polymarket import load_bars_polymarket
         return load_bars_polymarket(cfg, lookback_days=lookback_days, verbose=verbose)
 

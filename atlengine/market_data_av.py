@@ -30,6 +30,8 @@ from datetime import datetime, timezone
 
 import requests
 
+from ._snapshot import fetch_failed, offline_blob
+
 AV_BASE = "https://www.alphavantage.co/query"
 _CACHE_DIR = "av_cache"
 DAY_MS = 86_400_000
@@ -118,12 +120,17 @@ def _cache_read(symbol):
 def fetch_earnings(symbol, ttl_days=7, offline=False):
     """Earnings-surprise history for one symbol, cached for ttl_days (the
     25-req/day free tier makes daily refresh waste — reports are quarterly).
-    offline=True replays any snapshot; failures fall back to stale."""
+    offline=True replays any snapshot (earnings history has no window to
+    cover) and never touches the network. A failed or throttled fetch
+    raises rather than serving an old snapshot (see _snapshot.py)."""
     blob = _cache_read(symbol)
     now = time.time()
+    label = "AlphaVantage " + symbol
+    if offline:
+        return offline_blob(blob, True, label)["events"]
     # A confirmed no-earnings symbol (ETF/fund) is cached permanently — its
     # ttl never expires, so budget is never re-spent probing it.
-    if blob and (offline or blob.get("no_earnings")
+    if blob and (blob.get("no_earnings")
                  or now - blob.get("fetched_ts", 0) < ttl_days * 86400):
         return blob["events"]
     try:
@@ -133,15 +140,11 @@ def fetch_earnings(symbol, ttl_days=7, offline=False):
         r.raise_for_status()
         body = r.json()
     except (requests.RequestException, ValueError) as e:
-        if blob:
-            return blob["events"]
-        raise ConnectionError("AlphaVantage fetch failed for {}: {}".format(symbol, e))
+        fetch_failed(label, e, blob)
 
     notice = next((body[k] for k in _AV_NOTICE_KEYS if k in body), None)
     if notice is not None:
         # Throttle or transient error — do NOT cache; let the caller stop/retry.
-        if blob:
-            return blob["events"]
         raise RateLimited("AlphaVantage throttled/err for {}: {}".format(
             symbol, str(notice)[:100]))
     if "quarterlyEarnings" not in body:
@@ -159,12 +162,13 @@ def fetch_earnings_batch(symbols, max_requests=20, ttl_days=7, verbose=True):
     """Cache-first batch inside the daily budget: fresh caches are served
     free; at most max_requests symbols hit the network, stalest cache
     first (never-fetched counts as stalest). Returns {"events": {sym: [...]},
-    "errors": {sym: str}} — same envelope as the bar batch functions."""
+    "errors": {sym: str}, "stale": {sym: fetched_ts}} — "stale" names the
+    symbols served from a snapshot past ttl_days once the budget ran out."""
     def staleness(sym):
         blob = _cache_read(sym)
         return blob.get("fetched_ts", 0) if blob else 0
 
-    events_map, errors = {}, {}
+    events_map, errors, stale = {}, {}, {}
     spent = 0
     for sym in sorted(symbols, key=staleness):
         try:
@@ -176,12 +180,14 @@ def fetch_earnings_batch(symbols, max_requests=20, ttl_days=7, verbose=True):
                     time.sleep(13)
                 spent += 1
             events_map[sym] = fetch_earnings(sym, ttl_days=ttl_days, offline=offline)
+            if offline and not fresh and not blob.get("no_earnings"):
+                stale[sym] = blob.get("fetched_ts", 0)
         except Exception as e:
             errors[sym] = "{}: {}".format(type(e).__name__, e)
     if verbose:
-        print("  AV earnings: {} ok ({} network calls), {} failed".format(
-            len(events_map), spent, len(errors)))
-    return {"events": events_map, "errors": errors}
+        print("  AV earnings: {} ok ({} network calls, {} past ttl), {} failed".format(
+            len(events_map), spent, len(stale), len(errors)))
+    return {"events": events_map, "errors": errors, "stale": stale}
 
 
 # ---------------------------------------------------------- external leg ----

@@ -10,7 +10,14 @@
 3. Alpaca truncation. With sort=asc and no pagination a full page drops the
    NEWEST bars; both fetchers must raise rather than return the short page.
 4. Panel split basis. `split_factor_after` must not apply a split the bars
-   file cannot reflect (one dated after the ticker's last bar).
+   file cannot reflect (one dated after the ticker's last bar), and
+   fetch_splits.py must refetch a ticker whose bars file is newer than its
+   split record.
+5. Snapshot caches (AV, FRED, Kalshi, Polymarket). A failed fetch must not
+   quietly serve an old snapshot; offline replay must not serve less history
+   than asked for, or touch the network.
+6. SUE gate. A cache older than the gate window is "na", not "fail".
+7. Polymarket bars have volume 0: volume legs are bypassed automatically.
 
 All offline: temp cache dirs, patched network.
 """
@@ -183,6 +190,201 @@ class PanelSplitBasisTest(unittest.TestCase):
                                 (pd.Timestamp("2021-06-01"), 4.0)]})
         self.assertEqual(p.split_factor_after("A", pd.Timestamp("2019-12-31")), 2.0)
         self.assertEqual(p.split_factor_after("A", pd.Timestamp("2020-12-31")), 1.0)
+
+
+# ------------------------------------------------- snapshot cache adapters --
+
+class _Cwd:
+    """Run inside a temp dir: the adapters cache under cwd-relative paths."""
+    def __enter__(self):
+        self.old, self.tmp = os.getcwd(), tempfile.mkdtemp(prefix="snap_")
+        os.chdir(self.tmp)
+        return self.tmp
+
+    def __exit__(self, *a):
+        os.chdir(self.old)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+def _gz(path, blob):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump(blob, f)
+
+
+_BAR = {"time": 0, "open": 0.5, "high": 0.5, "low": 0.5, "close": 0.5, "volume": 1.0}
+
+
+class SnapshotCacheTest(unittest.TestCase):
+    def test_kalshi_network_failure_does_not_serve_old_snapshot(self):
+        from atlengine import market_data_kalshi as k
+        with _Cwd():
+            _gz("kalshi_cache/S__M.json.gz",
+                {"fetched": "2001-01-01", "lookback_days": 90, "bars": [_BAR]})
+            with mock.patch.object(k, "_kalshi_get", side_effect=ConnectionError("down")):
+                with self.assertRaises(ConnectionError):
+                    k.fetch_prob_bars("S", "M", lookback_days=90)
+
+    def test_polymarket_network_failure_does_not_serve_old_snapshot(self):
+        from atlengine import market_data_polymarket as pm
+        with _Cwd():
+            _gz("polymarket_cache/tok.json.gz",
+                {"fetched": "2001-01-01", "lookback_days": 90, "bars": [_BAR]})
+            with mock.patch.object(pm, "_get", side_effect=ConnectionError("down")):
+                with self.assertRaises(ConnectionError):
+                    pm.fetch_prob_bars("tok", lookback_days=90)
+
+    def test_fred_network_failure_does_not_serve_old_snapshot(self):
+        import requests
+        from atlengine import market_data_fred as fred
+        with _Cwd():
+            _gz("fred_cache/VIXCLS.json.gz",
+                {"fetched": "2001-01-01", "start_iso": "2000-01-01", "obs": [{"time": 0, "value": 1.0}]})
+            with mock.patch.object(fred, "_fred_key", return_value="k"), \
+                 mock.patch.object(fred.requests, "get",
+                                   side_effect=requests.ConnectionError("down")):
+                with self.assertRaises(ConnectionError):
+                    fred.fetch_series("VIXCLS", lookback_days=30)
+
+    def test_av_network_failure_does_not_serve_old_snapshot(self):
+        import requests
+        from atlengine import market_data_av as av
+        with _Cwd():
+            _gz("av_cache/AAA.json.gz", {"fetched_ts": 0, "events": []})
+            with mock.patch.object(av, "_av_key", return_value="k"), \
+                 mock.patch.object(av.requests, "get",
+                                   side_effect=requests.ConnectionError("down")):
+                with self.assertRaises(ConnectionError):
+                    av.fetch_earnings("AAA")
+
+    def test_offline_short_snapshot_raises(self):
+        from atlengine import market_data_kalshi as k, market_data_polymarket as pm
+        with _Cwd():
+            _gz("kalshi_cache/S__M.json.gz",
+                {"fetched": "2001-01-01", "lookback_days": 30, "bars": [_BAR]})
+            _gz("polymarket_cache/tok.json.gz",
+                {"fetched": "2001-01-01", "lookback_days": 30, "bars": [_BAR]})
+            with self.assertRaises(LookupError):
+                k.fetch_prob_bars("S", "M", lookback_days=400, offline=True)
+            with self.assertRaises(LookupError):
+                pm.fetch_prob_bars("tok", lookback_days=400, offline=True)
+
+    def test_offline_without_cache_never_touches_network(self):
+        from atlengine import market_data_kalshi as k, market_data_fred as fred
+        with _Cwd(), \
+             mock.patch.object(k, "_kalshi_get", side_effect=AssertionError("network")), \
+             mock.patch.object(fred.requests, "get", side_effect=AssertionError("network")):
+            with self.assertRaises(LookupError):
+                k.fetch_prob_bars("S", "M", offline=True)
+            with self.assertRaises(LookupError):
+                fred.fetch_series("VIXCLS", offline=True)
+
+    def test_av_batch_marks_snapshots_served_past_ttl(self):
+        from atlengine import market_data_av as av
+        with _Cwd():
+            _gz("av_cache/AAA.json.gz", {"fetched_ts": 0, "events": []})
+            out = av.fetch_earnings_batch(["AAA"], max_requests=0, verbose=False)
+            self.assertEqual(out["events"]["AAA"], [])
+            self.assertIn("AAA", out["stale"])
+
+
+# ------------------------------------------------------------- SUE gate --
+
+class SueGateCoverageTest(unittest.TestCase):
+    DAY = 86_400_000
+
+    def test_cache_older_than_gate_window_is_na(self):
+        """The cache was fetched at F. For a trade 20 days later the 1..10-day
+        window holds reports the cache never saw: unknown, not a miss."""
+        from atlengine.gates import GateBook
+        f_ms = 1_700_000_000_000
+        events = [{"time": f_ms - 90 * self.DAY, "surprise_pct": 12.0}]
+        gb = GateBook(sue_events={"A": events}, sue_asof={"A": f_ms},
+                      sue_cfg={"driftMin": 1, "driftMax": 10})
+        self.assertEqual(gb._sue("A", f_ms + 20 * self.DAY)[0], "na")
+        # Window fully inside what the cache saw: a real "fail".
+        self.assertEqual(gb._sue("A", f_ms + self.DAY // 2)[0], "fail")
+
+
+# ------------------------------------------------- Polymarket volume legs --
+
+def _walk(seed, n=250):
+    import random
+    r = random.Random(seed)
+    cl = [100.0]
+    for _ in range(n):
+        cl.append(cl[-1] * (1 + r.gauss(0.0005, 0.02)))
+    return [{"time": i * 86_400_000, "open": c, "high": c * 1.01, "low": c * 0.99,
+             "close": c, "volume": 1e6} for i, c in enumerate(cl)]
+
+
+class PolymarketVolumeLegTest(unittest.TestCase):
+    def test_volume_leg_index_matches_scorer_output(self):
+        """The bypass map must point at the leg the scorer actually emits as
+        its volume leg (strategies.json lists legs in a different order)."""
+        from atlengine import indicators as ind
+        from atlengine.market_data_polymarket import VOLUME_LEG_INDEX
+        for strat, idx in VOLUME_LEG_INDEX.items():
+            th = ind.spec_defaults(strat)
+            names = None
+            for seed in range(400):
+                res = ind.score_ticker("X", _walk(seed), strat, th)
+                if res:
+                    names = [l["name"] for l in res[0]["legs"]]
+                    break
+            self.assertIsNotNone(names, strat)
+            self.assertEqual(names[idx], "Volume Spike", strat)
+
+    def test_loader_bypasses_volume_legs(self):
+        from atlengine import market_data_polymarket as pm, data_local
+        from atlengine.indicators import resolve_thresholds
+        cfg = {"watchlist": ["slug"], "strategy": {"thresholds": {"bollinger": {"legMask": 0b0011}}}}
+        with mock.patch.object(pm, "resolve_slug_to_token", return_value=("tok", {})), \
+             mock.patch.object(pm, "fetch_prob_bars", return_value=[_BAR]), \
+             mock.patch.object(data_local, "fetch_yahoo", return_value=[_BAR]):
+            pm.load_bars_polymarket(cfg, verbose=False)
+        # unset mask -> every leg but volume must pass; volume bypassed
+        self.assertEqual(resolve_thresholds(cfg, "vwap")["legMask"], 0b1011)
+        # an explicit mask keeps its legs; it never required volume here
+        self.assertEqual(resolve_thresholds(cfg, "bollinger")["legMask"], 0b0011)
+
+
+# ----------------------------------------------------- split list refresh --
+
+class SplitListRefreshTest(unittest.TestCase):
+    def test_bars_newer_than_split_record_are_refetched(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "fetch_splits_mod", os.path.join(os.path.dirname(__file__), "..",
+                                             "scripts", "fetch_splits.py"))
+        fs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fs)
+        tmp = tempfile.mkdtemp(prefix="splits_")
+        try:
+            bars = os.path.join(tmp, "yahoo_long")
+            os.makedirs(bars)
+            for sym in ("OLD", "NEW"):
+                open(os.path.join(bars, sym + ".csv.gz"), "w").close()
+            out = os.path.join(tmp, "splits.json.gz")
+            with gzip.open(out, "wt") as f:
+                json.dump({"OLD": [], "NEW": [], "_fetched": {"OLD": 2e9, "NEW": 1.0}}, f)
+            fs.BARS, fs.OUT = bars, out
+            got = {"NEW": [{"date": 1, "ratio": 2.0}]}
+            with mock.patch.object(fs, "fetch_splits", side_effect=lambda s: got[s]), \
+                 mock.patch.object(fs.time, "sleep"), \
+                 mock.patch("sys.argv", ["fetch_splits.py"]):
+                fs.main()
+            with gzip.open(out, "rt") as f:
+                store = json.load(f)
+            self.assertEqual(store["NEW"], got["NEW"])   # bars newer -> refetched
+            self.assertEqual(store["OLD"], [])            # bars older -> kept
+
+            from atlengine.alpha import panel as panel_mod
+            with mock.patch.object(panel_mod, "DATA", tmp):
+                splits = Panel._load_splits()
+            self.assertEqual(set(splits), {"NEW"})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

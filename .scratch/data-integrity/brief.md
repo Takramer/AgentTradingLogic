@@ -57,12 +57,15 @@ split dated after a ticker's last stored bar is not in that file's prices but
 was applied anyway. Now ignored. Test `test_split_after_last_bar_is_not_applied`
 failed before (8.0 vs 2.0).
 
-**Not fixed:** the reverse — bars refetched with `fetch_history.py --force`
-after the split list. `fetch_splits.py` only fills missing tickers, so a new
-split is never added. A mtime-based refresh was tried and reverted: its
-100-ticker checkpoints bump the store mtime and an interrupted run would then
-skip stale tickers. Rule until fixed: rerun `fetch_splits.py` from an empty
-list after any `--force` refresh. Noted in `panel.py`.
+**Reverse direction, fixed in round 2.** Bars refetched with
+`fetch_history.py --force` after the split list was built. `splits.json.gz`
+now carries `_fetched: {ticker: unix time}`; `fetch_splits.py` refetches any
+ticker whose bars file is newer than its record, keeps known history when
+Yahoo no longer serves a symbol, and leaves a failed fetch unstamped so the
+next run retries it. `Panel._load_splits` skips the `_fetched` key. A store
+written before this change has no times, so the first run refetches every
+ticker once (about 800 Yahoo calls at 0.2 s). Test
+`test_bars_newer_than_split_record_are_refetched` failed before.
 
 ## Lead 2 — sort=asc, no pagination, shared 10k cap: RULED OUT
 
@@ -77,23 +80,57 @@ prints the skip list only when `verbose`. A truncated ticker drops out quietly
 with `verbose=False`; SPY missing still raises. Daily runs use Massive, so
 this path only runs for 1h/4h.
 
-## Lead 3 — other silent errors in the data layer (listed, not fixed)
+## Lead 3 — other silent errors in the data layer: FIXED in round 2
 
-1. **Stale-cache fallback in every adapter.** AV, FRED, Kalshi, Polymarket
-   `fetch_*` return the last snapshot on network failure or throttle, with no
-   flag. A backtest or gate can run on weeks-old data and not say so.
-2. **`offline=True` ignores coverage.** Kalshi/Polymarket/FRED replay any
-   cached snapshot even when it is shorter than `lookback_days`.
-3. **AV 25 requests/day.** `fetch_earnings_batch` serves caches past the 7-day
-   TTL once the budget is spent. In `gates._sue`, a ticker with an old cache
-   reads `fail` (no qualifying report) for dates after the cache was fetched,
-   when the honest answer is `na`.
-4. **Polymarket bars carry volume 0.** VOL legs score nonsense unless masked;
-   `data_local` only comments on it. Should raise or auto-mask when
-   `data_source` is polymarket. Prediction-market code was removed 2026-11-12
-   per CLAUDE.md but these adapters are still in `atlengine/`.
-5. **Polymarket resolved markets at >=12h granularity.** Documented, daily
-   engine only; not a silent error.
+One shared rule, `atlengine/_snapshot.py`, used by AV, FRED, Kalshi and
+Polymarket:
+
+1. **Failed fetch no longer serves an old snapshot.** It raises
+   `StaleCacheError` (a `ConnectionError`, so callers that already degrade on
+   `ConnectionError` — GateBook's FRED preload, the Kalshi/Polymarket loaders'
+   per-slug error dicts, the AV batch — keep working and now record the
+   failure). An AV throttle raises `RateLimited` even with a cache, so
+   `backfill.run_once` stops instead of counting a stale read as a refresh.
+   Tests: four `*_network_failure_does_not_serve_old_snapshot`.
+2. **Offline mode checks coverage and never goes online.** `offline=True`
+   raises `CacheCoverageError` (a `LookupError`) when nothing is cached or the
+   snapshot is shorter than requested. Before, an empty cache sent an
+   "offline" call to the network, which also let the AV batch spend past its
+   budget. Tests: `test_offline_short_snapshot_raises`,
+   `test_offline_without_cache_never_touches_network`.
+3. **AV past-ttl snapshots are marked.** `fetch_earnings_batch` returns
+   `"stale": {sym: fetched_ts}` for snapshots it served past `ttl_days` after
+   the budget ran out, and prints the count. Test
+   `test_av_batch_marks_snapshots_served_past_ttl`.
+4. **SUE gate says `na`, not `fail`, past its cache.** GateBook keeps each
+   ticker's cache time (`sue_asof`); if the cache predates the latest report
+   date that could qualify (trade time − driftMin), the gate returns `na`.
+   Filter mode drops `na` and `fail` alike, so only annotate-mode columns
+   change. Test `test_cache_older_than_gate_window_is_na`.
+5. **Polymarket volume legs bypassed automatically.** `load_bars_polymarket`
+   calls `bypass_volume_legs(cfg)`: vwap and bollinger get a legMask that
+   bypasses the volume leg (an unset mask becomes "every other leg must pass";
+   a set mask loses its volume bit; a mask that needed only volume raises).
+   The volume-leg index comes from the scorers' output, not `strategies.json`,
+   which lists bollinger's legs in a different order; a test locks it against
+   the scorers. Tests `test_volume_leg_index_matches_scorer_output`,
+   `test_loader_bypasses_volume_legs`.
+   **Not fixable without touching `indicators.py`:** consolidation's
+   "Breakout + Volume" and pead's EVENT detector use volume inside a core leg;
+   both still never fire on Polymarket bars. Noted in the module and config.
+6. Polymarket resolved markets at >=12h granularity: documented, not a
+   silent error. Unchanged.
+
+Contract change: `tests/test_adapters.py` offline-replay tests now write
+`lookback_days` into their snapshots; a snapshot without it is treated as
+covering nothing.
+
+## RobinhoodAgent
+
+RobinhoodAgent runs its own vendored engine (`RobinhoodAgent/engine/rhengine`),
+and its live path never builds `GateBook` or calls these adapters. Nothing
+here changes its behaviour until someone syncs that copy. No open question
+for Thomas from round 2.
 
 ## Which published results the fixes could change
 
@@ -109,12 +146,17 @@ Nothing was rerun; no performance numbers reported.
   only if a split fell between the `yahoo_long` and `splits.json.gz` fetches.
   The panel is not on this Mac, so this could not be checked. The panel
   fingerprint does not hash `splits`, so it would not flag the change.
+- **Round 2:** SUE-gate annotate columns in any legacy backtest run with
+  `external_gates.av_earnings_sue` on (`fail` → `na` where the cache was
+  older than the window); prediction-market runs with vwap/bollinger forced
+  (now able to emit). Research scripts that relied on a stale fallback now
+  raise instead; rerun them with `offline=True` to replay on purpose.
 
 ## Verification
 
-`.venv/bin/python -m unittest discover tests`: 428 run, OK, 6 skipped
-(was 422 + the 6 new). `-s intraday/tests -t .`: 40 OK. pytest is not
-installed in the venv; unittest is the repo's runner. The Polygon splits
-endpoint was not called live (no secrets read); its shape
-(`results[].ticker/execution_date/split_from/split_to`, `next_url`) is from
-Polygon's v3 reference docs and should be checked on the first real run.
+Round 1: `.venv/bin/python -m unittest discover tests` 428 OK, 6 skipped.
+Round 2: 439 OK, 6 skipped (11 new tests, each failing before its fix);
+`-s intraday/tests -t .` 40 OK. pytest is not installed in the venv; unittest
+is the repo's runner. No network calls were made: the Polygon splits endpoint
+shape (`results[].ticker/execution_date/split_from/split_to`, `next_url`) is
+from Polygon's v3 docs and should be checked on the first real run.
