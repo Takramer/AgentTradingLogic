@@ -142,9 +142,17 @@ class Panel:
         events = self.splits.get(yahoo_symbol(ticker))
         if not events:
             return 1.0
+        # splits.json.gz and yahoo_long/ are fetched at different times. A
+        # split after the ticker's last stored bar is not in that file's
+        # prices, so restating shares for it would put the two on different
+        # bases. ponytail: the reverse - bars refetched (fetch_history.py
+        # --force) after the split list - is NOT caught: fetch_splits.py only
+        # fills tickers missing from the list. Rerun it from an empty list
+        # after any --force refresh.
+        last = self.close[ticker].last_valid_index() if ticker in self.close else None
         f = 1.0
         for d, ratio in events:
-            if d > cutoff:
+            if d > cutoff and (last is None or d <= last):
                 f *= ratio
         return f
 

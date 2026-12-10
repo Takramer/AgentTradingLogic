@@ -309,6 +309,7 @@ import gzip
 from zoneinfo import ZoneInfo
 
 _MASSIVE_URL = "https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks"
+_MASSIVE_SPLITS_URL = "https://api.polygon.io/v3/reference/splits"
 _MASSIVE_CACHE = _app_path("massive_cache")
 _ET = ZoneInfo("America/New_York")
 
@@ -349,11 +350,10 @@ def _massive_day(date_iso, key, allow_fetch=True):
     """Cached whole-market bars for a date. Non-trading days cache as {} so they
     are never re-fetched. Only past dates are cached (today may be incomplete).
 
-    ponytail: days are fetched adjusted-as-of-fetch-date and cached forever, so a
-    later stock split leaves a silent price/volume discontinuity mid-series (fake
-    PEAD events / breakouts / bad ATR for that ticker). Ceiling accepted for now;
-    upgrade path: delete the cached window for a ticker's split date range (or
-    `rm -r massive_cache` to rebuild) when a watchlist name splits."""
+    Each file is split-adjusted as of the day it was FETCHED (Polygon's
+    adjusted=true covers splits, not dividends). Read it through
+    fetch_bars_batch_massive, which re-bases it onto today's splits; reading
+    the raw dict directly gives fetch-date-basis prices."""
     path = os.path.join(_MASSIVE_CACHE, f"{date_iso}.json.gz")
     if os.path.exists(path):
         try:
@@ -370,6 +370,63 @@ def _massive_day(date_iso, key, allow_fetch=True):
         json.dump(day, f)
     os.replace(tmp, path)  # atomic — never leave a partial cache file
     return day
+
+
+def _massive_fetched_on(date_iso):
+    """ET date a cached day file was written: the split basis of its prices.
+
+    ponytail: read from the file mtime, so the cache format the universe readers
+    parse stays as it is. A copy that resets mtime makes a file look newer and
+    under-adjusts (the old behaviour); it never over-adjusts. A split executing
+    on the fetch date itself is assumed already applied (Polygon adjusts on the
+    execution date); a fetch before that day's reference update would miss it."""
+    ts = os.path.getmtime(os.path.join(_MASSIVE_CACHE, f"{date_iso}.json.gz"))
+    return datetime.fromtimestamp(ts, timezone.utc).astimezone(_ET).date().isoformat()
+
+
+def _massive_splits(key, after_iso, through_iso):
+    """{ticker: [(execution_date, split_to/split_from)]} for splits executed in
+    (after_iso, through_iso]. Market-wide, paginated, cached for the day in
+    massive_cache/_splits.json (not *.json.gz, so day-file scans skip it).
+    Raises on failure: without the split list the bars' basis is unknown."""
+    path = os.path.join(_MASSIVE_CACHE, "_splits.json")
+    rows = None
+    try:
+        with open(path) as f:
+            blob = json.load(f)
+        if blob["through"] == through_iso and blob["after"] <= after_iso:
+            rows = blob["results"]
+    except (OSError, ValueError, KeyError):
+        pass
+    if rows is None:
+        rows = []
+        url = _MASSIVE_SPLITS_URL
+        params = {"execution_date.gt": after_iso, "execution_date.lte": through_iso,
+                  "limit": 1000, "apiKey": key}
+        waited = 0
+        while url:
+            r = requests.get(url, params=params, timeout=30)
+            if r.status_code == 429 and waited < 60:
+                time.sleep(13)
+                waited += 13
+                continue
+            if not r.ok:
+                raise ConnectionError(f"Massive splits HTTP {r.status_code}: {r.text[:120]}")
+            body = r.json()
+            rows += body.get("results", [])
+            url = body.get("next_url")
+            params = {"apiKey": key}   # next_url carries the cursor and filters
+        os.makedirs(_MASSIVE_CACHE, exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump({"after": after_iso, "through": through_iso, "results": rows}, f)
+        os.replace(tmp, path)
+    out = {}
+    for s in rows:
+        d, frm, to = s.get("execution_date"), s.get("split_from"), s.get("split_to")
+        if d and frm and to and after_iso < d <= through_iso:
+            out.setdefault(s["ticker"], []).append((d, float(to) / float(frm)))
+    return out
 
 
 def fetch_bars_batch_massive(tickers, lookback_days=130, verbose=True):
@@ -397,29 +454,51 @@ def fetch_bars_batch_massive(tickers, lookback_days=130, verbose=True):
               f"(~{max(0, len(to_fetch))//5}min to backfill at 5/min); using cache...", flush=True)
 
     # Fetch most-recent-first so, if the free-tier rate limit cuts a run short, the
-    # bars indicators care about most (the latest) are the ones we secured. A day
-    # that can't be fetched is skipped, not fatal — partial history still scores.
-    skipped = 0
+    # bars indicators care about most (the latest) are the ones we secured. The
+    # first day that can't be fetched ENDS the history there: skipping it and
+    # carrying on left a silent hole that indicators read as one session.
+    basis = {}    # date_iso -> ET date that day's file was fetched (its split basis)
+    cut_at = None
     for date_iso in sorted(dates, reverse=True):
         try:
             day = _massive_day(date_iso, key)
         except Exception:
-            skipped += 1
-            continue
+            cut_at = date_iso
+            break
+        basis[date_iso] = _massive_fetched_on(date_iso)
         for t in wanted:
             bar = day.get(t)
             if bar:
                 o, h, l, c, v, ts = bar
-                series[t].append({"time": int(ts), "open": o, "high": h,
-                                  "low": l, "close": c, "volume": v})
-    if verbose and skipped:
-        print(f"    ({skipped} days skipped this run — rate limit; re-run to backfill)", flush=True)
+                series[t].append((date_iso, {"time": int(ts), "open": o, "high": h,
+                                             "low": l, "close": c, "volume": v}))
+    if verbose and cut_at:
+        print(f"    (history cut at {cut_at}: fetch failed, likely rate limit; "
+              "re-run or `backfill` for the full window)", flush=True)
+
+    # Re-base onto today's splits: a split executed after a file was fetched is
+    # not in that file's adjusted prices.
+    oldest = min(basis.values(), default=None)
+    splits = (_massive_splits(key, oldest, today_et.isoformat())
+              if oldest and oldest < today_et.isoformat() else {})
 
     bars_map, errors = {}, {}
     for t in tickers:
         if series[t]:
-            series[t].sort(key=lambda b: b["time"])
-            bars_map[t] = series[t]
+            events = splits.get(t, ())
+            out = []
+            for date_iso, b in series[t]:
+                r = 1.0
+                for exec_date, ratio in events:
+                    if exec_date > basis[date_iso]:
+                        r *= ratio
+                if r != 1.0:
+                    b = {"time": b["time"], "open": b["open"] / r, "high": b["high"] / r,
+                         "low": b["low"] / r, "close": b["close"] / r,
+                         "volume": b["volume"] * r}
+                out.append(b)
+            out.sort(key=lambda b: b["time"])
+            bars_map[t] = out
         else:
             errors[t] = f"No Massive data for {t}"
     if verbose:
