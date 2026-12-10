@@ -204,7 +204,8 @@ class Market:
         self.valid = self.close.notna().cumsum() > WARMUP_BARS
 
     def vol_spike(self, mult):
-        return self.volume > self.avg_vol * mult
+        # no baseline (all-zero 20-bar window), no spike: same rule as indicators.py
+        return (self.avg_vol > 0) & (self.volume > self.avg_vol * mult)
 
 
 # ------------------------------------------------------------ rule builders ----
