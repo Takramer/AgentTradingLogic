@@ -59,8 +59,19 @@ def drop_partial_bar(bars, now_utc=None):
 # Math helpers
 # ─────────────────────────────────────────────
 
+def _sum(arr):
+    """Neumaier-compensated sum (CPython 3.12+ sum() over floats).
+
+    float() first: CPython compensates float items only and adds an int item
+    plainly, and Alpaca JSON hands whole-dollar closes over as ints. JS cannot
+    tell 100 from 100.0, so nydex compensates every item; coercing here makes
+    both runtimes run the same algorithm on the same values, bit for bit.
+    """
+    return sum(map(float, arr))
+
+
 def _mean(arr):
-    return sum(arr) / len(arr) if arr else 0.0
+    return _sum(arr) / len(arr) if arr else 0.0
 
 
 def calc_ema(closes, period):
@@ -236,9 +247,9 @@ def calc_adx(bars, period=14):
         plus_dm.append( h - ph if (h - ph > pl - l) and (h - ph > 0) else 0)
         minus_dm.append(pl - l if (pl - l > h - ph) and (pl - l > 0) else 0)
 
-    atr14  = sum(trs[:period])
-    p_dm14 = sum(plus_dm[:period])
-    m_dm14 = sum(minus_dm[:period])
+    atr14  = _sum(trs[:period])
+    p_dm14 = _sum(plus_dm[:period])
+    m_dm14 = _sum(minus_dm[:period])
     dx_arr = []
 
     for i in range(period, len(trs)):
@@ -417,7 +428,7 @@ def score_vwap(ticker, bars, thresholds):
          "val": f"9>{e9:.1f} 21>{e21:.1f}"},
         {"name": "Volume Spike",   "pass": vol_pass,  "val": vol_val},
         {"name": "RSI Reset ↑",    "pass": rp is not None and ri is not None and rp < rsi_low and ri > rsi_low and ri < rsi_high,
-         "val": f"RSI {ri:.1f}" if ri else "—"},
+         "val": f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     bear_legs = [
         {"name": "AVWAP Rejection", "pass": bear_reject,
@@ -426,10 +437,10 @@ def score_vwap(ticker, bars, thresholds):
          "val": f"9<{e9:.1f} 21<{e21:.1f}"},
         {"name": "Volume Spike",   "pass": vol_pass,  "val": vol_val},
         {"name": "RSI Rollover ↓", "pass": rp is not None and ri is not None and rp > rsi_low and ri < rsi_low and ri > 30,
-         "val": f"RSI {ri:.1f}" if ri else "—"},
+         "val": f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     stop_mult, target_mult = _exit_params(thresholds)
-    vol_ratio = volumes[i] / avg_vol   # conviction: relative volume on the reclaim
+    vol_ratio = volumes[i] / avg_vol if vol_base else 0.0   # conviction: relative volume on the reclaim
     return _build_results(ticker, price, change, atr, bull_legs, bear_legs,
                           stop_mult=stop_mult, target_mult=target_mult,
                           primary_leg_names=("AVWAP Reclaim", "AVWAP Rejection"),
@@ -479,13 +490,13 @@ def score_bollinger(ticker, bars, thresholds):
     bull_legs = [
         {"name": "BB Lower Tag",    "pass": closes[prev] <= prv["lower"], "val": f"Lower ${prv['lower']:.2f}"},
         {"name": "Close Inside BB", "pass": price > cur["lower"],         "val": f"Mid ${cur['mid']:.2f}"},
-        {"name": "RSI Oversold",    "pass": rp is not None and rp < rsi_os, "val": f"RSI {ri:.1f}" if ri else "—"},
+        {"name": "RSI Oversold",    "pass": rp is not None and rp < rsi_os, "val": f"RSI {ri:.1f}" if ri is not None else "—"},
         {"name": "Volume Spike",    "pass": vol_pass,                     "val": vol_val},
     ]
     bear_legs = [
         {"name": "BB Upper Tag",    "pass": closes[prev] >= prv["upper"], "val": f"Upper ${prv['upper']:.2f}"},
         {"name": "Close Inside BB", "pass": price < cur["upper"],         "val": f"Mid ${cur['mid']:.2f}"},
-        {"name": "RSI Overbought",  "pass": rp is not None and rp > rsi_ob, "val": f"RSI {ri:.1f}" if ri else "—"},
+        {"name": "RSI Overbought",  "pass": rp is not None and rp > rsi_ob, "val": f"RSI {ri:.1f}" if ri is not None else "—"},
         {"name": "Volume Spike",    "pass": vol_pass,                     "val": vol_val},
     ]
     # Mean reversion targets the mean (mid band), not a fixed 2× ATR trend
@@ -592,7 +603,7 @@ def score_macd_trend(ticker, bars, thresholds):
         {"name": "Above EMA50",   "pass": bull_ema,   "val": ema_bull_val},
         {"name": "RSI Momentum",
          "pass": ri is not None and rsi_min < ri < rsi_max,
-         "val":  f"RSI {ri:.1f}" if ri else "—"},
+         "val":  f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     bear_legs = [
         {"name": "MACD Cross ↓",  "pass": bear_cross, "val": f"MACD {ml[i]:.3f}"},
@@ -600,7 +611,7 @@ def score_macd_trend(ticker, bars, thresholds):
         {"name": "Below EMA50",   "pass": bear_ema,   "val": ema_bear_val},
         {"name": "RSI Momentum",
          "pass": ri is not None and (100 - rsi_max) < ri < (100 - rsi_min),
-         "val":  f"RSI {ri:.1f}" if ri else "—"},
+         "val":  f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     stop_mult, target_mult = _exit_params(thresholds)
     hist_str = (hl[i] / atr) if atr else 0.0   # momentum magnitude, ATR-normalized
@@ -701,7 +712,7 @@ def score_consolidation(ticker, bars, thresholds):
          "val":  f"High ${bars[i]['high']:.2f} vs Range ${range_low:.2f}"},
     ]
     stop_mult, target_mult = _exit_params(thresholds)
-    vol_ratio = volumes[i] / avg_vol   # conviction: volume surge on the break
+    vol_ratio = volumes[i] / avg_vol if vol_base else 0.0   # conviction: volume surge on the break
     return _build_results(ticker, price, change, atr, bull_legs, bear_legs,
                           stop_mult=stop_mult, target_mult=target_mult,
                           primary_leg_names=("Breakout + Volume", "Breakdown + Volume"),
@@ -856,7 +867,7 @@ def score_residual_momentum(ticker, bars, thresholds, spy_bars=None):
          "val":  f"EMA50 ${e50:.2f}" if e50 else "—"},
         {"name": "RSI Momentum",
          "pass": ri is not None and 50 < ri < 75,
-         "val":  f"RSI {ri:.1f}" if ri else "—"},
+         "val":  f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     bear_legs = [
         {"name": "Residual Momentum (2-bar)",
@@ -870,7 +881,7 @@ def score_residual_momentum(ticker, bars, thresholds, spy_bars=None):
          "val":  f"EMA50 ${e50:.2f}" if e50 else "—"},
         {"name": "RSI Weak",
          "pass": ri is not None and 25 < ri < 50,
-         "val":  f"RSI {ri:.1f}" if ri else "—"},
+         "val":  f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     stop_mult, target_mult = _exit_params(thresholds)
     # Conviction: the risk-adjusted residual itself — the ranking variable in the
@@ -948,7 +959,7 @@ def score_pead(ticker, bars, thresholds):
         {"name": "Above EMA20",         "pass": up and ema20 is not None and price > ema20,
          "val": f"EMA20 ${ema20:.2f}" if ema20 else "—"},
         {"name": "RSI Momentum",        "pass": up and ri is not None and 45 < ri < 80,
-         "val": f"RSI {ri:.1f}" if ri else "—"},
+         "val": f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     bear_legs = [
         {"name": "Earnings Surprise ↓", "pass": down, "val": ev_val},
@@ -957,7 +968,7 @@ def score_pead(ticker, bars, thresholds):
         {"name": "Below EMA20",         "pass": down and ema20 is not None and price < ema20,
          "val": f"EMA20 ${ema20:.2f}" if ema20 else "—"},
         {"name": "RSI Weak",            "pass": down and ri is not None and 20 < ri < 55,
-         "val": f"RSI {ri:.1f}" if ri else "—"},
+         "val": f"RSI {ri:.1f}" if ri is not None else "—"},
     ]
     stop_mult, target_mult = _exit_params(thresholds)
     return _build_results(ticker, price, change, atr, bull_legs, bear_legs,

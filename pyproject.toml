@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "atlengine"
 version = "0.1.0"
 description = "Shared trading signal engine: legacy scorers (retired), regime classifier, market data adapters, walk-forward backtest, research-stack books"
-requires-python = ">=3.9"
+requires-python = ">=3.12"  # sum() is Neumaier-compensated from 3.12; nydex parity depends on it
 dependencies = ["requests>=2.31.0"]
 
 [project.optional-dependencies]
