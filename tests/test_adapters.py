@@ -71,13 +71,14 @@ class TestKalshiAdapter(unittest.TestCase):
         self.assertFalse(got["pass"])
 
     def test_offline_cache_replay(self):
-        # offline=True must serve a stale snapshot with zero network access
+        # offline=True must serve a covering snapshot with zero network access
+        # (a snapshot shorter than the request raises: test_data_integrity)
         cwd = os.getcwd()
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 os.chdir(tmp)
                 os.makedirs("kalshi_cache")
-                snap = {"fetched": "2001-01-01",
+                snap = {"fetched": "2001-01-01", "lookback_days": 90,
                         "bars": [{"time": 0, "open": 0.5, "high": 0.5,
                                   "low": 0.5, "close": 0.5, "volume": 1.0}]}
                 with gzip.open(os.path.join("kalshi_cache", "S__M.json.gz"),
@@ -129,7 +130,7 @@ class TestPolymarketAdapter(unittest.TestCase):
             try:
                 os.chdir(tmp)
                 os.makedirs("polymarket_cache")
-                snap = {"fetched": "2001-01-01",
+                snap = {"fetched": "2001-01-01", "lookback_days": 90,
                         "bars": [{"time": 0, "open": 0.4, "high": 0.5,
                                   "low": 0.4, "close": 0.5, "volume": 0.0}]}
                 with gzip.open(os.path.join("polymarket_cache", "tok123.json.gz"),

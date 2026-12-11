@@ -121,7 +121,7 @@ class Panel:
             raw = json.load(f)
         out = {}
         for sym, events in raw.items():
-            if events:
+            if events and not sym.startswith("_"):   # "_fetched": per-ticker times
                 out[sym] = [(pd.Timestamp(e["date"], unit="s").normalize(),
                              float(e["ratio"])) for e in events]
         return out
@@ -142,9 +142,16 @@ class Panel:
         events = self.splits.get(yahoo_symbol(ticker))
         if not events:
             return 1.0
+        # splits.json.gz and yahoo_long/ are fetched at different times. A
+        # split after the ticker's last stored bar is not in that file's
+        # prices, so restating shares for it would put the two on different
+        # bases. The reverse - bars refetched after the split list - is
+        # handled by fetch_splits.py refetching any ticker whose bars file
+        # is newer than its record.
+        last = self.close[ticker].last_valid_index() if ticker in self.close else None
         f = 1.0
         for d, ratio in events:
-            if d > cutoff:
+            if d > cutoff and (last is None or d <= last):
                 f *= ratio
         return f
 

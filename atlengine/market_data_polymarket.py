@@ -28,9 +28,12 @@ ponytail: prices-history serves resolved/closed markets only at >=12h
 granularity, so a backtest across dead markets is daily-fidelity at best —
 fine for the daily engine, but don't expect hourly research on old markets.
 
-ponytail: prob bars carry volume=0.0 (the endpoint returns trade prices
-only). Volume legs (VOL) are meaningless on Polymarket bars — cut them via
-legMask, or gate with the external legs which don't use volume.
+Prob bars carry volume=0.0 (the endpoint returns trade prices only), so a
+volume leg always fails. load_bars_polymarket bypasses the standalone volume
+leg of vwap and bollinger via legMask (bypass_volume_legs). ponytail:
+consolidation's "Breakout + Volume" and pead's EVENT detector use volume
+inside a core leg and cannot be bypassed without dropping the breakout or
+the event; both still never fire on these bars. Use the external legs.
 """
 
 import gzip
@@ -40,6 +43,8 @@ import time
 from datetime import datetime, timezone
 
 import requests
+
+from ._snapshot import fetch_failed, offline_blob
 
 GAMMA_BASE = "https://gamma-api.polymarket.com"
 DATA_BASE = "https://data-api.polymarket.com"
@@ -189,8 +194,8 @@ def _cache_path(token_id):
 def fetch_prob_bars(clob_token_id, lookback_days=90, fidelity=720, offline=False):
     """Daily probability bars for one outcome token via CLOB prices-history.
     PUBLIC. Disk-cached in polymarket_cache/ (fetched-today stamp); offline=
-    True replays any cached snapshot with no network, and a network failure
-    falls back to a stale snapshot (data_local pattern).
+    True replays a snapshot covering lookback_days with no network. A failed
+    fetch raises rather than serving an old snapshot (see _snapshot.py).
 
     fidelity is in minutes (720 = 2 points/day — enough for daily bars
     while staying inside the resolved-market granularity floor).
@@ -211,7 +216,10 @@ def fetch_prob_bars(clob_token_id, lookback_days=90, fidelity=720, offline=False
     # Coverage rule: a cached shorter window never silently serves a longer
     # request (data_local period1 rule).
     covers = blob and blob.get("lookback_days", 0) >= lookback_days
-    if blob and (offline or (covers and blob.get("fetched") == today)):
+    label = "Polymarket " + str(clob_token_id)[:16]
+    if offline:
+        return offline_blob(blob, covers, label)["bars"]
+    if covers and blob.get("fetched") == today:
         return blob["bars"]
 
     interval = ("1d" if lookback_days <= 1 else
@@ -221,10 +229,8 @@ def fetch_prob_bars(clob_token_id, lookback_days=90, fidelity=720, offline=False
         body = _get(CLOB_BASE + "/prices-history",
                     params={"market": clob_token_id,
                             "interval": interval, "fidelity": fidelity})
-    except ConnectionError:
-        if blob:
-            return blob["bars"]
-        raise
+    except ConnectionError as e:
+        fetch_failed(label, e, blob)
     bars = parse_prices_history(body)
     os.makedirs(_CACHE_DIR, exist_ok=True)
     tmp = path + ".tmp"
@@ -268,12 +274,39 @@ def score_implied_prob(prob_bars, min_prob=0.10, max_prob=0.90,
 
 # ----------------------------------------------------- sim-loader plumbing ----
 
+# Position of the standalone volume leg in each scorer's OUTPUT (not the
+# strategies.json legs list, which orders bollinger differently). Locked by
+# tests/test_data_integrity.py against the scorers themselves.
+VOLUME_LEG_INDEX = {"vwap": 2, "bollinger": 3}
+
+
+def bypass_volume_legs(cfg):
+    """Set each volume-leg strategy's legMask in cfg so the volume leg is
+    bypassed: an unset mask (0 = >=2 of any legs) becomes "every other leg
+    must pass"; a set mask loses its volume bit. Mutates and returns cfg."""
+    from .indicators import resolve_thresholds
+    ths = cfg.setdefault("strategy", {}).setdefault("thresholds", {})
+    for strat, idx in VOLUME_LEG_INDEX.items():
+        mask = int(resolve_thresholds(cfg, strat).get("legMask", 0))
+        vol = 1 << idx
+        new = (0b1111 & ~vol) if mask == 0 else mask & ~vol
+        if new == 0:
+            raise ValueError("{} legMask {} requires only the volume leg, which "
+                             "cannot pass on volume-0 Polymarket bars".format(strat, mask))
+        if not isinstance(ths.get(strat), dict):
+            ths[strat] = {}
+        ths[strat]["legMask"] = new
+    return cfg
+
+
 def load_bars_polymarket(cfg, lookback_days=400, verbose=True):
     """(bars_map, spy_bars) for data_local.load_bars_any dispatch.
 
     Watchlist entries are market slugs (resolved to YES tokens via Gamma).
-    SPY bars still come from Yahoo — regime stays equity-anchored."""
+    SPY bars still come from Yahoo — regime stays equity-anchored. Mutates
+    cfg's legMasks so volume legs are bypassed (bypass_volume_legs)."""
     from .data_local import fetch_yahoo
+    bypass_volume_legs(cfg)
     entries = cfg.get("watchlist", [])
     if entries == "all":
         raise ValueError('watchlist "all" is a Massive-cache feature; '

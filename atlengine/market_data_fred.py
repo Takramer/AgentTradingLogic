@@ -33,6 +33,8 @@ from datetime import datetime, timezone
 
 import requests
 
+from ._snapshot import fetch_failed, offline_blob
+
 FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
 DEFAULT_SERIES = ["T10Y2Y", "BAMLH0A0HYM2", "VIXCLS"]
 
@@ -69,9 +71,9 @@ def parse_observations(body):
 
 
 def fetch_series(series_id, lookback_days=400, offline=False):
-    """One FRED series, disk-cached (data_local pattern: fetched-today
-    stamp; offline=True replays any snapshot; network failure falls back
-    to a stale snapshot)."""
+    """One FRED series, disk-cached with a fetched-today stamp. offline=True
+    replays a covering snapshot and never touches the network; a failed
+    fetch raises rather than serving an old snapshot (see _snapshot.py)."""
     path = os.path.join(_CACHE_DIR, series_id + ".json.gz")
     blob = None
     if os.path.exists(path):
@@ -86,7 +88,10 @@ def fetch_series(series_id, lookback_days=400, offline=False):
     # A snapshot only satisfies a request it fully covers — a cached 120d
     # window must not silently serve a 460d backtest (data_local period1 rule).
     covers = blob and blob.get("start_iso", "9999") <= start_iso
-    if blob and (offline or (covers and blob.get("fetched") == today)):
+    label = "FRED " + series_id
+    if offline:
+        return offline_blob(blob, covers, label)["obs"]
+    if covers and blob.get("fetched") == today:
         return blob["obs"]
     try:
         r = requests.get(FRED_BASE, params={
@@ -95,9 +100,7 @@ def fetch_series(series_id, lookback_days=400, offline=False):
         r.raise_for_status()
         obs = parse_observations(r.json())
     except (requests.RequestException, ValueError) as e:
-        if blob:
-            return blob["obs"]
-        raise ConnectionError("FRED fetch failed for {}: {}".format(series_id, e))
+        fetch_failed(label, e, blob)
     os.makedirs(_CACHE_DIR, exist_ok=True)
     tmp = path + ".tmp"
     with gzip.open(tmp, "wt", encoding="utf-8") as f:

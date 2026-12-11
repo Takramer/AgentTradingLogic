@@ -65,23 +65,37 @@ def main() -> None:
         with gzip.open(OUT, "rt") as f:
             store = json.load(f)
 
-    todo = [s for s in syms if s not in store]
-    print(f"{len(syms)} tickers, {len(todo)} still to fetch")
+    # Per-ticker fetch time. A bars file rewritten after its split record
+    # (fetch_history.py --force) may carry a split the record lacks, so it is
+    # refetched. A store written before 2026-12-10 has no times: every ticker
+    # is refetched once.
+    fetched = store.setdefault("_fetched", {})
+    todo = [s for s in syms if s not in store
+            or os.path.getmtime(os.path.join(BARS, s + ".csv.gz")) > fetched.get(s, 0)]
+    print(f"{len(syms)} tickers, {len(todo)} to fetch or refresh")
     n_split = 0
     for i, sym in enumerate(todo, 1):
+        ok = True
         try:
-            store[sym] = fetch_splits(sym) or []
+            ev = fetch_splits(sym)
         except urllib.error.HTTPError as e:
+            ev = None
+            ok = False
             if e.code in (429, 999):
                 time.sleep(15)
                 try:
-                    store[sym] = fetch_splits(sym) or []
+                    ev, ok = fetch_splits(sym), True
                 except Exception:
-                    store[sym] = []
-            else:
-                store[sym] = []
+                    pass
         except Exception:
-            store[sym] = []
+            ev, ok = None, False
+        if not ok:
+            store.setdefault(sym, [])  # unfetched: no time stamp, so retried next run
+        else:
+            if ev is None and store.get(sym):
+                ev = store[sym]  # Yahoo dropped the symbol: keep the known history
+            store[sym] = ev or []
+            fetched[sym] = time.time()
         n_split += bool(store[sym])
         if i % 100 == 0:
             with gzip.open(OUT, "wt") as f:
@@ -91,9 +105,8 @@ def main() -> None:
 
     with gzip.open(OUT, "wt") as f:
         json.dump(store, f)
-    have = sum(1 for v in store.values() if v)
-    print(f"done: {len(store)} tickers, {have} have at least one split")
-
+    have = sum(1 for k, v in store.items() if not k.startswith("_") and v)
+    print(f"done: {len(store) - 1} tickers, {have} have at least one split")
 
 if __name__ == "__main__":
     main()

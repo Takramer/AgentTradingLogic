@@ -35,6 +35,8 @@ from datetime import datetime, timezone
 
 import requests
 
+from ._snapshot import fetch_failed, offline_blob
+
 # Primary host per docs.kalshi.com (2026-07); legacy host kept as fallback
 # because Kalshi has migrated hosts before (trading-api → elections → external).
 KALSHI_HOSTS = [
@@ -196,9 +198,9 @@ def fetch_prob_bars(series_ticker, market_ticker, lookback_days=90,
     """Daily (or hourly: period_interval=60) probability bars for one market.
 
     Disk-cached in kalshi_cache/ with a fetched-today stamp (data_local
-    pattern). offline=True serves ANY cached snapshot without touching the
-    network — the path backtests use; a network failure also falls back to
-    a stale snapshot rather than dying mid-backtest."""
+    pattern). offline=True replays a snapshot covering lookback_days without
+    touching the network — the path backtests use. A failed fetch raises
+    rather than serving an old snapshot (see _snapshot.py)."""
     path = _cache_path(series_ticker, market_ticker)
     blob = None
     if os.path.exists(path):
@@ -211,7 +213,10 @@ def fetch_prob_bars(series_ticker, market_ticker, lookback_days=90,
     # Coverage rule: a cached shorter window never silently serves a longer
     # request (data_local period1 rule).
     covers = blob and blob.get("lookback_days", 0) >= lookback_days
-    if blob and (offline or (covers and blob.get("fetched") == today)):
+    label = "Kalshi {}/{}".format(series_ticker, market_ticker)
+    if offline:
+        return offline_blob(blob, covers, label)["bars"]
+    if covers and blob.get("fetched") == today:
         return blob["bars"]
 
     now = int(time.time())
@@ -220,10 +225,8 @@ def fetch_prob_bars(series_ticker, market_ticker, lookback_days=90,
             "/series/{}/markets/{}/candlesticks".format(series_ticker, market_ticker),
             params={"start_ts": now - lookback_days * 86400, "end_ts": now,
                     "period_interval": period_interval})
-    except ConnectionError:
-        if blob:  # stale snapshot beats no data for research use
-            return blob["bars"]
-        raise
+    except ConnectionError as e:
+        fetch_failed(label, e, blob)
     bars = parse_candlesticks(body)
     os.makedirs(_CACHE_DIR, exist_ok=True)
     tmp = path + ".tmp"
